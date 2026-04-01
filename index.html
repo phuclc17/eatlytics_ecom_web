@@ -2473,36 +2473,8 @@
       renderProds("all");
       observeFade();
     </script>
-    <script type="module">
-      // Nhập thư viện từ Google
-      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
-      import {
-        getFirestore,
-        collection,
-        addDoc,
-      } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
-
-      // Mã cấu hình Firebase của dự án eatlytics
-      const firebaseConfig = {
-        apiKey: "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns",
-        authDomain: "eatlytics-14026.firebaseapp.com",
-        projectId: "eatlytics-14026",
-        storageBucket: "eatlytics-14026.firebasestorage.app",
-        messagingSenderId: "168055351880",
-        appId: "1:168055351880:web:a87ff75ffa97614557c67d",
-        measurementId: "G-X8REL1E62J",
-      };
-
-      // Khởi động Firebase
-      const app = initializeApp(firebaseConfig);
-      const db = getFirestore(app);
-
-      // Xuất biến ra toàn cục để dùng cho việc gửi Form sau này
-      window.db = db;
-      window.collection = collection;
-      window.addDoc = addDoc;
-
-      console.log("Firebase đã kết nối thành công!");
-    </script>
+   <scrip type="module" src="eatlytics-tracker.js"></script>
+    
+    
   </body>
 </html>

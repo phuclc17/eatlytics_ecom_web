@@ -1,15 +1,14 @@
-/* ================================================================
-   eatlytics-tracker.js  —  Firebase Firestore tracker
-   Project: eatlytics-14026
-   Ghi events & leads vào Firestore realtime
-   
-   Cách dùng — thêm vào cuối <body> mọi trang HTML:
-     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-     <script src="../js/eatlytics-tracker.js"></script>   (điều chỉnh path)
-================================================================ */
+// Nhập thư viện từ Google (Firebase Modular SDK v10)
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  serverTimestamp,
+} from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 
-const FB_CONFIG = {
+// Mã cấu hình Firebase của dự án eatlytics
+const firebaseConfig = {
   apiKey: "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns",
   authDomain: "eatlytics-14026.firebaseapp.com",
   projectId: "eatlytics-14026",
@@ -19,72 +18,52 @@ const FB_CONFIG = {
   measurementId: "G-X8REL1E62J",
 };
 
-let _db = null,
-  _ready = false;
+// Khởi động Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
-(function init() {
-  try {
-    if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
-    _db = firebase.firestore();
-    _ready = true;
-    console.log("[Eatlytics] Firebase connected ✓ project: eatlytics-14026");
-  } catch (e) {
-    console.warn("[Eatlytics] Firebase error:", e.message);
+// 1. Tạo Session ID: Giúp nhóm các hành động của cùng 1 người dùng trên web
+function getSessionId() {
+  let sid = sessionStorage.getItem("eatlytics_sid");
+  if (!sid) {
+    sid = "sess_" + Math.random().toString(36).substring(2, 10);
+    sessionStorage.setItem("eatlytics_sid", sid);
   }
-})();
-
-function _sid() {
-  let s = sessionStorage.getItem("eat_sid");
-  if (!s) {
-    s = Date.now().toString(36) + Math.random().toString(36).slice(2);
-    sessionStorage.setItem("eat_sid", s);
-  }
-  return s;
+  return sid;
 }
 
-async function _write(col, data) {
-  const p = {
-    ...data,
-    sessionId: _sid(),
-    date: new Date().toLocaleDateString("vi-VN"),
-    hour: new Date().getHours(),
-  };
-  const k = "eat_" + col;
-  const arr = JSON.parse(localStorage.getItem(k) || "[]");
-  arr.push({ ...p, ts_local: new Date().toISOString() });
-  if (arr.length > 300) arr.splice(0, arr.length - 300);
-  localStorage.setItem(k, JSON.stringify(arr));
-  if (!_ready || !_db) return;
+// 2. Hàm lõi "fw" (FireWrite): Đẩy mọi luồng dữ liệu lên Firebase
+async function fw(collectionName, data) {
   try {
-    await _db
-      .collection(col)
-      .add({
-        ...p,
-        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-      });
+    const payload = {
+      ...data,
+      sessionId: getSessionId(),
+      page_url: window.location.pathname,
+      user_agent: navigator.userAgent,
+      timestamp: serverTimestamp(),
+      created_at_local: new Date().toLocaleString("vi-VN"), // Lưu giờ VN để dễ phân tích
+    };
+
+    await addDoc(collection(db, collectionName), payload);
+    console.log(
+      `[Analytics Tracker] Đã ghi nhận data vào bảng: ${collectionName}`,
+    );
   } catch (e) {
-    console.warn("[Eatlytics] Write error:", e.message);
+    console.error("[Analytics Tracker] Lỗi không thể ghi dữ liệu:", e);
   }
 }
 
-window.trackPageView = (page) => _write("events", { type: "page_view", page });
-window.trackTDEE = (d) => _write("events", { type: "tdee_calc", ...d });
-window.trackProductView = (d) =>
-  _write("events", { type: "product_view", ...d });
-window.trackAddToCart = (d) => _write("events", { type: "add_to_cart", ...d });
-window.trackProductClick = (d) =>
-  _write("events", { type: "product_click", ...d });
-window.trackCrossSell = (d) =>
-  _write("events", { type: "cross_sell_view", ...d });
-window.trackLead = (d) =>
-  _write("leads", {
-    name: "",
-    email: "",
-    phone: "",
-    goal: "unknown",
-    source: "web",
-    ...d,
+// 3. Xuất các hàm và biến ra toàn cục (window) để các file HTML có thể gọi được
+window.fw = fw;
+window.db = db;
+window.collection = collection;
+window.addDoc = addDoc;
+
+// 4. Tự động Tracking Hành vi Xem trang (Page View)
+window.addEventListener("DOMContentLoaded", () => {
+  let pageName = window.location.pathname.split("/").pop() || "index.html";
+  fw("analytics_events", {
+    event_type: "page_view",
+    page_name: pageName,
   });
-
-window.trackPageView(window.location.pathname.split("/").pop() || "index");
-window._eatDb = () => _db;
+});
