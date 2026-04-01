@@ -1,0 +1,1289 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Tính TDEE Cá Nhân Hóa — Eatlytics</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+      :root {
+        --cream: #f7f4ee;
+        --cd: #ede8df;
+        --sage: #6b8f5e;
+        --sgl: #a8c49a;
+        --sgd: #3d5934;
+        --amb: #c87941;
+        --al: #e8a86a;
+        --brn: #2c2418;
+        --bm: #5c4b35;
+        --mut: #8c7b68;
+        --wh: #fff;
+        --fd: "Cormorant Garamond", serif;
+        --fb: "DM Sans", sans-serif;
+        --fm: "DM Mono", monospace;
+        --r: 16px;
+        --rs: 8px;
+        --tr: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--cream);
+        color: var(--brn);
+        font-family: var(--fb);
+        font-size: 16px;
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font-family: var(--fb);
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        background: rgba(247, 244, 238, 0.93);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--cd);
+      }
+      .nav__logo {
+        font-family: var(--fd);
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--sgd);
+      }
+      .nav__logo span {
+        color: var(--amb);
+      }
+      .nav__links {
+        display: flex;
+        gap: 28px;
+      }
+      .nav__links a {
+        font-size: 14px;
+        color: var(--bm);
+        transition: color var(--tr);
+      }
+      .nav__links a:hover {
+        color: var(--sgd);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 24px;
+        border-radius: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all var(--tr);
+        cursor: pointer;
+      }
+      .btn--amber {
+        background: var(--amb);
+        color: var(--wh);
+      }
+      .btn--amber:hover {
+        background: #b86a35;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(200, 121, 65, 0.3);
+      }
+      .btn--solid {
+        background: var(--sgd);
+        color: var(--wh);
+      }
+      .btn--solid:hover {
+        background: var(--sage);
+        transform: translateY(-1px);
+      }
+      .btn--outline {
+        border: 1.5px solid var(--sage);
+        color: var(--sgd);
+      }
+      .btn--outline:hover {
+        background: var(--sage);
+        color: var(--wh);
+      }
+      .hero {
+        background: var(--sgd);
+        color: var(--wh);
+        padding: 72px 40px 80px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: rgba(168, 196, 154, 0.12);
+        top: -150px;
+        right: -100px;
+        pointer-events: none;
+      }
+      .hero::after {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(200, 121, 65, 0.1);
+        bottom: -80px;
+        left: -60px;
+        pointer-events: none;
+      }
+      .hero-tag {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--sgl);
+        margin-bottom: 16px;
+      }
+      .hero-title {
+        font-family: var(--fd);
+        font-size: clamp(38px, 5vw, 68px);
+        font-weight: 500;
+        line-height: 1.05;
+        margin-bottom: 18px;
+      }
+      .hero-title em {
+        font-style: italic;
+        color: var(--al);
+      }
+      .hero-sub {
+        font-size: 17px;
+        color: rgba(255, 255, 255, 0.7);
+        max-width: 560px;
+        margin: 0 auto 36px;
+        line-height: 1.7;
+        font-weight: 300;
+      }
+      .hero-chips {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .chip {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 40px;
+        padding: 7px 16px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+      .main-wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 60px 40px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        align-items: start;
+      }
+      .form-card {
+        background: var(--wh);
+        border-radius: 24px;
+        padding: 40px;
+        border: 1px solid var(--cd);
+        position: sticky;
+        top: 88px;
+      }
+      .fc-title {
+        font-family: var(--fd);
+        font-size: 26px;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      .fc-sub {
+        font-size: 14px;
+        color: var(--mut);
+        margin-bottom: 28px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .field--full {
+        grid-column: 1/-1;
+      }
+      .field label {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mut);
+        font-weight: 500;
+      }
+      .field input,
+      .field select {
+        padding: 11px 14px;
+        border: 1.5px solid var(--cd);
+        border-radius: var(--rs);
+        font-family: var(--fb);
+        font-size: 15px;
+        color: var(--brn);
+        outline: none;
+        transition: border-color var(--tr);
+        background: var(--wh);
+      }
+      .field input:focus,
+      .field select:focus {
+        border-color: var(--sage);
+      }
+      .field input::placeholder {
+        color: var(--mut);
+      }
+      .goal-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        grid-column: 1/-1;
+      }
+      .goal-card {
+        border: 2px solid var(--cd);
+        border-radius: var(--rs);
+        padding: 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all var(--tr);
+      }
+      .goal-card:hover {
+        border-color: var(--sgl);
+      }
+      .goal-card.selected {
+        border-color: var(--sgd);
+        background: #eef5eb;
+      }
+      .goal-card__icon {
+        font-size: 22px;
+        margin-bottom: 6px;
+      }
+      .goal-card__name {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .goal-card__desc {
+        font-size: 11px;
+        color: var(--mut);
+        margin-top: 2px;
+      }
+      .calc-btn {
+        margin-top: 6px;
+        width: 100%;
+        justify-content: center;
+        padding: 14px;
+        font-size: 15px;
+      }
+      .result-wrap {
+        margin-top: 24px;
+        display: none;
+        animation: fadeUp 0.4s ease;
+      }
+      .result-wrap.show {
+        display: block;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .result-main {
+        background: var(--sgd);
+        border-radius: var(--r);
+        padding: 28px;
+        color: var(--wh);
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      .rm-label {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--sgl);
+        margin-bottom: 8px;
+      }
+      .rm-val {
+        font-family: var(--fd);
+        font-size: 56px;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--wh);
+      }
+      .rm-unit {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.6);
+        margin-top: 4px;
+        margin-bottom: 20px;
+      }
+      .rm-rows {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        text-align: left;
+        margin-bottom: 20px;
+      }
+      .rm-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.75);
+      }
+      .rm-row span:last-child {
+        font-family: var(--fm);
+        color: var(--sgl);
+      }
+      .macros-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .macro-box {
+        background: rgba(255, 255, 255, 0.09);
+        border-radius: var(--rs);
+        padding: 12px;
+        text-align: center;
+      }
+      .macro-box__val {
+        font-family: var(--fm);
+        font-size: 18px;
+        color: var(--al);
+        margin-bottom: 3px;
+      }
+      .macro-box__lbl {
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.45);
+      }
+      .result-note {
+        font-size: 13px;
+        color: var(--mut);
+        text-align: center;
+        margin-top: 14px;
+        line-height: 1.6;
+      }
+      .meal-plan {
+        background: var(--cream);
+        border-radius: var(--rs);
+        padding: 16px;
+        margin-top: 12px;
+      }
+      .mp-title {
+        font-size: 12px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .mp-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 13px;
+        padding: 5px 0;
+        border-bottom: 1px solid var(--cd);
+      }
+      .mp-row:last-child {
+        border-bottom: none;
+      }
+      .mp-meal {
+        color: var(--bm);
+      }
+      .mp-cal {
+        font-family: var(--fm);
+        font-size: 12px;
+        color: var(--sage);
+      }
+      .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .how-card {
+        background: var(--wh);
+        border-radius: var(--r);
+        padding: 32px;
+        border: 1px solid var(--cd);
+      }
+      .how-title {
+        font-family: var(--fd);
+        font-size: 22px;
+        font-weight: 500;
+        margin-bottom: 20px;
+      }
+      .how-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .how-step {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .hs-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--sgd);
+        color: var(--wh);
+        font-size: 12px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .hs-title {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 3px;
+      }
+      .hs-desc {
+        font-size: 13px;
+        color: var(--mut);
+        line-height: 1.55;
+      }
+      .cs-card {
+        background: var(--wh);
+        border-radius: var(--r);
+        border: 1px solid var(--cd);
+        overflow: hidden;
+      }
+      .cs-header {
+        padding: 22px 24px 0;
+      }
+      .cs-tag {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--amb);
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      .cs-title {
+        font-family: var(--fd);
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .cs-sub {
+        font-size: 13px;
+        color: var(--mut);
+        margin-bottom: 16px;
+      }
+      .cs-products {
+        display: flex;
+        flex-direction: column;
+      }
+      .cs-prod {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 14px 24px;
+        border-top: 1px solid var(--cd);
+        transition: background var(--tr);
+        cursor: pointer;
+      }
+      .cs-prod:hover {
+        background: #fafaf8;
+      }
+      .cs-prod-img {
+        width: 52px;
+        height: 52px;
+        border-radius: var(--rs);
+        overflow: hidden;
+        flex-shrink: 0;
+        background: var(--cd);
+      }
+      .cs-prod-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .cs-prod-name {
+        font-size: 14px;
+        font-weight: 500;
+        flex: 1;
+      }
+      .cs-prod-meta {
+        font-size: 12px;
+        color: var(--mut);
+        margin-top: 2px;
+      }
+      .cs-prod-cal {
+        font-family: var(--fm);
+        font-size: 11px;
+        color: var(--sage);
+        background: #eef5eb;
+        padding: 2px 8px;
+        border-radius: 20px;
+        flex-shrink: 0;
+      }
+      .cs-prod-price {
+        font-size: 14px;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+      .cs-footer {
+        padding: 16px 24px;
+      }
+      .formula-card {
+        background: var(--wh);
+        border-radius: var(--r);
+        padding: 28px;
+        border: 1px solid var(--cd);
+      }
+      .formula-title {
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 14px;
+      }
+      .formula-box {
+        background: var(--cream);
+        border-radius: var(--rs);
+        padding: 14px 16px;
+        font-family: var(--fm);
+        font-size: 12px;
+        color: var(--sgd);
+        line-height: 1.8;
+        margin-bottom: 12px;
+      }
+      .formula-note {
+        font-size: 12px;
+        color: var(--mut);
+        line-height: 1.6;
+      }
+      .lead-card {
+        background: var(--sgd);
+        border-radius: var(--r);
+        padding: 28px;
+        color: var(--wh);
+      }
+      .lc-tag {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sgl);
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .lc-title {
+        font-family: var(--fd);
+        font-size: 20px;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+      .lc-sub {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.65);
+        line-height: 1.65;
+        margin-bottom: 18px;
+      }
+      .lc-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .lc-in {
+        padding: 10px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--rs);
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--wh);
+        font-family: var(--fb);
+        font-size: 14px;
+        outline: none;
+        transition: border-color var(--tr);
+      }
+      .lc-in::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      .lc-in:focus {
+        border-color: var(--sgl);
+      }
+      .lc-success {
+        display: none;
+        text-align: center;
+        padding: 16px;
+      }
+      .lc-success.show {
+        display: block;
+      }
+      footer {
+        background: var(--brn);
+        color: rgba(255, 255, 255, 0.6);
+        padding: 28px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 20px;
+      }
+      @media (max-width: 960px) {
+        .main-wrap {
+          grid-template-columns: 1fr;
+          padding: 40px 20px;
+        }
+        .form-card {
+          position: static;
+        }
+        .nav__links {
+          display: none;
+        }
+        .nav {
+          padding: 0 20px;
+        }
+      }
+      @media (max-width: 600px) {
+        .hero {
+          padding: 52px 20px 60px;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .goal-cards {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <a href="../index.html" class="nav__logo">Eat<span>lytics</span></a>
+      <ul class="nav__links">
+        <li><a href="../index.html">Trang Chủ</a></li>
+        <li><a href="products.html">Thực Đơn</a></li>
+        <li><a href="blog.html">Bài Viết</a></li>
+      </ul>
+      <a
+        href="products.html"
+        class="btn btn--outline"
+        style="font-size: 13px; padding: 9px 18px"
+        >Xem thực đơn →</a
+      >
+    </nav>
+
+    <div class="hero">
+      <div class="hero-tag">Công cụ cá nhân hóa dinh dưỡng</div>
+      <h1 class="hero-title">
+        Tính chính xác<br /><em>calo bạn cần</em> mỗi ngày
+      </h1>
+      <p class="hero-sub">
+        Dựa trên công thức Mifflin-St Jeor — chuẩn y khoa. Nhận ngay TDEE, BMR
+        và phân bổ macro tối ưu.
+      </p>
+      <div class="hero-chips">
+        <span class="chip">⚡ Tính trong 10 giây</span>
+        <span class="chip">🔬 Công thức y khoa</span>
+        <span class="chip">🎯 Cá nhân hóa 100%</span>
+        <span class="chip">🍱 Gợi ý thực đơn ngay</span>
+      </div>
+    </div>
+
+    <div class="main-wrap">
+      <div>
+        <div class="form-card">
+          <div class="fc-title">Nhập thông số của bạn</div>
+          <div class="fc-sub">
+            Thông tin chỉ dùng để tính toán, không lưu trữ nếu bạn không đăng ký
+          </div>
+          <form onsubmit="calculate(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label>Giới tính</label
+                ><select id="gender">
+                  <option value="male">Nam</option>
+                  <option value="female">Nữ</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tuổi</label
+                ><input
+                  type="number"
+                  id="age"
+                  placeholder="25"
+                  min="10"
+                  max="100"
+                />
+              </div>
+              <div class="field">
+                <label>Cân nặng (kg)</label
+                ><input
+                  type="number"
+                  id="weight"
+                  placeholder="65"
+                  min="30"
+                  max="200"
+                />
+              </div>
+              <div class="field">
+                <label>Chiều cao (cm)</label
+                ><input
+                  type="number"
+                  id="height"
+                  placeholder="170"
+                  min="100"
+                  max="250"
+                />
+              </div>
+              <div class="field field--full">
+                <label>Mức độ hoạt động</label>
+                <select id="activity">
+                  <option value="1.2">
+                    Ít vận động — ngồi văn phòng cả ngày
+                  </option>
+                  <option value="1.375">Nhẹ — tập 1–3 buổi/tuần</option>
+                  <option value="1.55" selected>Vừa — tập 3–5 buổi/tuần</option>
+                  <option value="1.725">Nhiều — tập 6–7 buổi/tuần</option>
+                  <option value="1.9">Rất nhiều — tập 2 buổi/ngày</option>
+                </select>
+              </div>
+              <div class="field--full">
+                <label
+                  style="
+                    font-size: 11px;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    color: var(--mut);
+                    font-weight: 500;
+                    display: block;
+                    margin-bottom: 8px;
+                  "
+                  >Mục tiêu của bạn</label
+                >
+                <div class="goal-cards">
+                  <div
+                    class="goal-card selected"
+                    data-goal="cut"
+                    onclick="selectGoal('cut', this)"
+                  >
+                    <div class="goal-card__icon">🔥</div>
+                    <div class="goal-card__name">Giảm mỡ</div>
+                    <div class="goal-card__desc">−500 kcal/ngày</div>
+                  </div>
+                  <div
+                    class="goal-card"
+                    data-goal="maintain"
+                    onclick="selectGoal('maintain', this)"
+                  >
+                    <div class="goal-card__icon">⚖️</div>
+                    <div class="goal-card__name">Duy trì</div>
+                    <div class="goal-card__desc">= TDEE</div>
+                  </div>
+                  <div
+                    class="goal-card"
+                    data-goal="bulk"
+                    onclick="selectGoal('bulk', this)"
+                  >
+                    <div class="goal-card__icon">💪</div>
+                    <div class="goal-card__name">Tăng cơ</div>
+                    <div class="goal-card__desc">+300 kcal/ngày</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn--amber calc-btn">
+              ⚡ Tính TDEE ngay
+            </button>
+          </form>
+          <div class="result-wrap" id="resultWrap">
+            <div class="result-main">
+              <div class="rm-label">Mục tiêu calo mỗi ngày</div>
+              <div class="rm-val" id="rTarget">—</div>
+              <div class="rm-unit">kcal / ngày</div>
+              <div class="rm-rows">
+                <div class="rm-row">
+                  <span>BMR (cơ bản)</span><span id="rBMR">—</span>
+                </div>
+                <div class="rm-row">
+                  <span>TDEE (duy trì)</span><span id="rTDEE">—</span>
+                </div>
+                <div class="rm-row">
+                  <span>Điều chỉnh theo goal</span><span id="rAdj">—</span>
+                </div>
+              </div>
+              <div class="macros-grid">
+                <div class="macro-box">
+                  <div class="macro-box__val" id="rProtein">—</div>
+                  <div class="macro-box__lbl">Protein (g)</div>
+                </div>
+                <div class="macro-box">
+                  <div class="macro-box__val" id="rCarb">—</div>
+                  <div class="macro-box__lbl">Carb (g)</div>
+                </div>
+                <div class="macro-box">
+                  <div class="macro-box__val" id="rFat">—</div>
+                  <div class="macro-box__lbl">Fat (g)</div>
+                </div>
+              </div>
+            </div>
+            <div class="meal-plan" id="mealPlan"></div>
+            <p class="result-note">
+              Ước tính dựa trên công thức khoa học. Điều chỉnh ±5–10% dựa trên
+              phản ứng thực tế của cơ thể sau 2–3 tuần.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="how-card">
+          <div class="how-title">Các chỉ số sẽ được tính</div>
+          <div class="how-steps">
+            <div class="how-step">
+              <div class="hs-num">1</div>
+              <div>
+                <div class="hs-title">BMR — Basal Metabolic Rate</div>
+                <div class="hs-desc">
+                  Calo cơ thể cần khi nghỉ ngơi hoàn toàn. Tính theo Mifflin-St
+                  Jeor từ cân nặng, chiều cao, tuổi.
+                </div>
+              </div>
+            </div>
+            <div class="how-step">
+              <div class="hs-num">2</div>
+              <div>
+                <div class="hs-title">
+                  TDEE — Total Daily Energy Expenditure
+                </div>
+                <div class="hs-desc">
+                  BMR × hệ số hoạt động = tổng calo đốt mỗi ngày. Ăn bằng TDEE =
+                  duy trì cân nặng.
+                </div>
+              </div>
+            </div>
+            <div class="how-step">
+              <div class="hs-num">3</div>
+              <div>
+                <div class="hs-title">Phân bổ macro tối ưu</div>
+                <div class="hs-desc">
+                  Protein 2g/kg · Fat 25% · Carb phần còn lại. Tỷ lệ tối ưu cho
+                  cả tăng cơ lẫn giảm mỡ.
+                </div>
+              </div>
+            </div>
+            <div class="how-step">
+              <div class="hs-num">4</div>
+              <div>
+                <div class="hs-title">Điều chỉnh theo mục tiêu</div>
+                <div class="hs-desc">
+                  Giảm mỡ: −500 kcal · Tăng cơ: +300 kcal · Duy trì: = TDEE.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cs-card" id="crossSell" style="display: none">
+          <div class="cs-header">
+            <div class="cs-tag">Gợi ý dựa trên TDEE của bạn</div>
+            <div class="cs-title" id="csTitle">Combo phù hợp nhất</div>
+            <div class="cs-sub" id="csSub">
+              Được tính toán để đáp ứng đúng nhu cầu calo
+            </div>
+          </div>
+          <div class="cs-products" id="csProducts"></div>
+          <div class="cs-footer">
+            <a
+              href="products.html"
+              id="csLink"
+              class="btn btn--solid"
+              style="width: 100%; justify-content: center"
+              >Xem đầy đủ thực đơn →</a
+            >
+          </div>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-title">Công thức Mifflin-St Jeor</div>
+          <div class="formula-box">
+            Nam: BMR = (10×kg) + (6.25×cm) − (5×tuổi) + 5<br />Nữ: BMR = (10×kg)
+            + (6.25×cm) − (5×tuổi) − 161<br /><br />TDEE = BMR × Hệ số hoạt
+            động<br />→ Ít VĐ: ×1.2 · Nhẹ: ×1.375 · Vừa: ×1.55<br />→ Nhiều:
+            ×1.725 · Rất nhiều: ×1.9
+          </div>
+          <div class="formula-note">
+            Mifflin-St Jeor (1990) — chính xác nhất trong các công thức tính
+            BMR, sai số trung bình ~10% so với đo thực tế.
+          </div>
+        </div>
+
+        <div class="lead-card">
+          <div class="lc-tag">Nhận thực đơn cá nhân hóa</div>
+          <div class="lc-title">Muốn có thực đơn chi tiết theo TDEE?</div>
+          <div class="lc-sub">
+            Để lại email — chúng tôi gửi ngay thực đơn 7 ngày tính sẵn calo theo
+            mục tiêu của bạn, hoàn toàn miễn phí.
+          </div>
+          <div id="lcFormWrap">
+            <form class="lc-form" onsubmit="submitLead(event)">
+              <input
+                class="lc-in"
+                type="text"
+                id="lcName"
+                placeholder="Họ và tên *"
+                required
+              />
+              <input
+                class="lc-in"
+                type="email"
+                id="lcEmail"
+                placeholder="Email của bạn *"
+                required
+              />
+              <input
+                class="lc-in"
+                type="tel"
+                id="lcPhone"
+                placeholder="Số điện thoại (không bắt buộc)"
+              />
+              <button
+                type="submit"
+                class="btn btn--amber"
+                style="width: 100%; justify-content: center; padding: 13px"
+              >
+                Nhận thực đơn miễn phí →
+              </button>
+            </form>
+          </div>
+          <div class="lc-success" id="lcSuccess">
+            <div style="font-size: 36px; margin-bottom: 10px">✅</div>
+            <div style="font-size: 16px; font-weight: 500; margin-bottom: 6px">
+              Đăng ký thành công!
+            </div>
+            <div style="font-size: 14px; color: rgba(255, 255, 255, 0.7)">
+              Thực đơn cá nhân hóa sẽ đến hộp thư của bạn trong vòng 24 giờ.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span
+        style="
+          font-family: var(--fd);
+          font-size: 20px;
+          font-weight: 600;
+          color: #fff;
+        "
+        >Eat<span style="color: #e8a86a">lytics</span></span
+      >
+      <span style="font-size: 13px">© 2026 Eatlytics · Ăn Sạch, Sống Đúng</span>
+      <a href="../index.html" style="font-size: 13px; color: var(--sgl)"
+        >← Về trang chủ</a
+      >
+    </footer>
+
+    <script>
+      const FB = {
+        apiKey: "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns",
+        authDomain: "eatlytics-14026.firebaseapp.com",
+        projectId: "eatlytics-14026",
+        storageBucket: "eatlytics-14026.firebasestorage.app",
+        messagingSenderId: "168055351880",
+        appId: "1:168055351880:web:a87ff75ffa97614557c67d",
+        measurementId: "G-X8REL1E62J",
+      };
+      let db;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FB);
+        db = firebase.firestore();
+      } catch (e) {}
+
+      async function fw(col, data) {
+        const p = {
+          ...data,
+          date: new Date().toLocaleDateString("vi-VN"),
+          ts_local: new Date().toISOString(),
+        };
+        if (db)
+          try {
+            await db
+              .collection(col)
+              .add({
+                ...p,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+              });
+          } catch (e) {}
+      }
+
+      const PRODS = [
+        {
+          id: 1,
+          name: "Món Chay Nhiều Protein",
+          cal: 380,
+          p: 28,
+          c: 32,
+          f: 10,
+          price: "62.000đ",
+          goal: "maintain",
+          img: "https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg",
+        },
+        {
+          id: 2,
+          name: "Thịt Bò & Khoai Lang Nướng",
+          cal: 620,
+          p: 42,
+          c: 48,
+          f: 16,
+          price: "89.000đ",
+          goal: "bulk",
+          img: "https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg",
+        },
+        {
+          id: 3,
+          name: "Ức Gà Tươi Áp Chảo",
+          cal: 290,
+          p: 45,
+          c: 4,
+          f: 8,
+          price: "58.000đ",
+          goal: "cut",
+          img: "https://cdn.tgdd.vn/2020/12/content/3-800x500-6.jpg",
+        },
+        {
+          id: 4,
+          name: "Cơm Gạo Lứt Hạt Sen",
+          cal: 310,
+          p: 8,
+          c: 62,
+          f: 3,
+          price: "38.000đ",
+          goal: "maintain",
+          img: "https://cdn.tgdd.vn/2020/07/CookProduct/2-1200x676-1.jpg",
+        },
+        {
+          id: 5,
+          name: "Sinh Tố Chuối Bơ Đậu Phộng",
+          cal: 420,
+          p: 12,
+          c: 38,
+          f: 24,
+          price: "45.000đ",
+          goal: "bulk",
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfKnysw6uOmXx5w--2KXbNGDL0n_oN9GXQ_Q&s",
+        },
+        {
+          id: 6,
+          name: "Nước Ép Cần Tây Detox",
+          cal: 45,
+          p: 2,
+          c: 9,
+          f: 0,
+          price: "35.000đ",
+          goal: "cut",
+          img: "https://vfa.gov.vn/storage/upload/23153-nuoc-can-tay-2.jpg",
+        },
+        {
+          id: 7,
+          name: "Salad Quinoa Cá Ngừ",
+          cal: 360,
+          p: 32,
+          c: 30,
+          f: 10,
+          price: "72.000đ",
+          goal: "cut",
+          img: "https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg",
+        },
+        {
+          id: 8,
+          name: "Gói Ngày Tăng Cơ 2,400 kcal",
+          cal: 2400,
+          p: 180,
+          c: 240,
+          f: 72,
+          price: "195.000đ",
+          goal: "bulk",
+          img: "https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg",
+        },
+      ];
+
+      let selectedGoal = "cut";
+      function selectGoal(g, el) {
+        selectedGoal = g;
+        document
+          .querySelectorAll(".goal-card")
+          .forEach((c) => c.classList.remove("selected"));
+        el.classList.add("selected");
+      }
+
+      function calculate(e) {
+        e.preventDefault();
+        const gender = document.getElementById("gender").value;
+        const age = +document.getElementById("age").value;
+        const weight = +document.getElementById("weight").value;
+        const height = +document.getElementById("height").value;
+        const act = +document.getElementById("activity").value;
+        if (!age || !weight || !height) {
+          alert("Vui lòng điền đầy đủ thông tin!");
+          return;
+        }
+        let bmr =
+          gender === "male"
+            ? 10 * weight + 6.25 * height - 5 * age + 5
+            : 10 * weight + 6.25 * height - 5 * age - 161;
+        const tdee = Math.round(bmr * act);
+        bmr = Math.round(bmr);
+        const adj =
+          selectedGoal === "cut" ? -500 : selectedGoal === "bulk" ? 300 : 0;
+        const target = tdee + adj;
+        const protein = Math.round(weight * 2);
+        const fat = Math.round((target * 0.25) / 9);
+        const carb = Math.round((target - protein * 4 - fat * 9) / 4);
+
+        document.getElementById("rBMR").textContent =
+          bmr.toLocaleString() + " kcal";
+        document.getElementById("rTDEE").textContent =
+          tdee.toLocaleString() + " kcal";
+        document.getElementById("rAdj").textContent =
+          (adj > 0 ? "+" : "") + adj + " kcal";
+        document.getElementById("rTarget").textContent =
+          target.toLocaleString();
+        document.getElementById("rProtein").textContent = protein + "g";
+        document.getElementById("rCarb").textContent = carb + "g";
+        document.getElementById("rFat").textContent = fat + "g";
+
+        const plans = {
+          cut: [
+            { meal: "Bữa sáng", pct: 0.25 },
+            { meal: "Bữa trưa", pct: 0.35 },
+            { meal: "Bữa tối", pct: 0.3 },
+            { meal: "Snack", pct: 0.1 },
+          ],
+          maintain: [
+            { meal: "Bữa sáng", pct: 0.25 },
+            { meal: "Bữa trưa", pct: 0.35 },
+            { meal: "Bữa tối", pct: 0.3 },
+            { meal: "Snack", pct: 0.1 },
+          ],
+          bulk: [
+            { meal: "Bữa sáng", pct: 0.25 },
+            { meal: "Bữa trưa", pct: 0.3 },
+            { meal: "Bữa tối", pct: 0.3 },
+            { meal: "Pre-workout", pct: 0.1 },
+            { meal: "Post-workout", pct: 0.05 },
+          ],
+        };
+        document.getElementById("mealPlan").innerHTML =
+          '<div class="mp-title">Phân bổ calo theo bữa</div>' +
+          plans[selectedGoal]
+            .map(
+              (r) =>
+                `<div class="mp-row"><span class="mp-meal">${r.meal}</span><span class="mp-cal">~${Math.round(target * r.pct).toLocaleString()} kcal</span></div>`,
+            )
+            .join("");
+
+        const recs = PRODS.filter((p) => p.goal === selectedGoal).slice(0, 3);
+        const labels = { cut: "giảm mỡ", bulk: "tăng cơ", maintain: "duy trì" };
+        document.getElementById("csTitle").textContent =
+          "Combo cho mục tiêu " + labels[selectedGoal];
+        document.getElementById("csSub").textContent =
+          "Tổng calo gợi ý ~" +
+          recs.reduce((s, p) => s + p.cal, 0).toLocaleString() +
+          " kcal / bữa";
+        document.getElementById("csProducts").innerHTML = recs
+          .map(
+            (p) =>
+              `<div class="cs-prod" onclick="window.location='products.html?goal=${selectedGoal}'">
+      <div class="cs-prod-img"><img src="${p.img}" alt="${p.name}" loading="lazy"/></div>
+      <div style="flex:1;"><div class="cs-prod-name">${p.name}</div><div class="cs-prod-meta">P:${p.p}g · C:${p.c}g · F:${p.f}g</div></div>
+      <span class="cs-prod-cal">${p.cal} kcal</span>
+      <span class="cs-prod-price">${p.price}</span>
+    </div>`,
+          )
+          .join("");
+        document.getElementById("csLink").href =
+          "products.html?goal=" + selectedGoal;
+        document.getElementById("crossSell").style.display = "block";
+
+        document.getElementById("resultWrap").classList.add("show");
+        document
+          .getElementById("resultWrap")
+          .scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+        fw("events", {
+          type: "tdee_calc",
+          goal: selectedGoal,
+          targetCal: target,
+          bmr,
+          tdee,
+          weight,
+          height,
+          age,
+          gender,
+          activityLevel: act,
+        });
+        recs.forEach((p) =>
+          fw("events", {
+            type: "cross_sell_view",
+            productId: p.id,
+            productName: p.name,
+            goal: selectedGoal,
+            targetCal: target,
+          }),
+        );
+      }
+
+      function submitLead(e) {
+        e.preventDefault();
+        const name = document.getElementById("lcName").value.trim();
+        const email = document.getElementById("lcEmail").value.trim();
+        const phone = document.getElementById("lcPhone").value.trim();
+        if (!name || !email) return;
+        fw("leads", {
+          name,
+          email,
+          phone,
+          goal: selectedGoal,
+          source: "tdee_page",
+        });
+        document.getElementById("lcFormWrap").style.display = "none";
+        document.getElementById("lcSuccess").classList.add("show");
+      }
+
+      fw("events", { type: "page_view", page: "tdee" });
+    </script>
+  </body>
+</html>

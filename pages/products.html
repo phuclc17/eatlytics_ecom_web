@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Thực Đơn — Eatlytics</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <style>
+      :root {
+        --cream: #f7f4ee;
+        --cd: #ede8df;
+        --sage: #6b8f5e;
+        --sgl: #a8c49a;
+        --sgd: #3d5934;
+        --amb: #c87941;
+        --al: #e8a86a;
+        --brn: #2c2418;
+        --bm: #5c4b35;
+        --mut: #8c7b68;
+        --wh: #fff;
+        --fd: "Cormorant Garamond", serif;
+        --fb: "DM Sans", sans-serif;
+        --fm: "DM Mono", monospace;
+        --r: 16px;
+        --rs: 8px;
+        --tr: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--cream);
+        color: var(--brn);
+        font-family: var(--fb);
+        font-size: 16px;
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      ul {
+        list-style: none;
+      }
+      button {
+        font-family: var(--fb);
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+      /* NAV */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        background: rgba(247, 244, 238, 0.92);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--cd);
+      }
+      .nav__logo {
+        font-family: var(--fd);
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--sgd);
+      }
+      .nav__logo span {
+        color: var(--amb);
+      }
+      .nav__links {
+        display: flex;
+        gap: 28px;
+      }
+      .nav__links a {
+        font-size: 14px;
+        color: var(--bm);
+        transition: color var(--tr);
+      }
+      .nav__links a:hover {
+        color: var(--sgd);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all var(--tr);
+        cursor: pointer;
+      }
+      .btn--solid {
+        background: var(--sgd);
+        color: var(--wh);
+      }
+      .btn--solid:hover {
+        background: var(--sage);
+        transform: translateY(-1px);
+      }
+      .btn--outline {
+        border: 1.5px solid var(--sage);
+        color: var(--sgd);
+      }
+      .btn--outline:hover {
+        background: var(--sage);
+        color: var(--wh);
+      }
+      .cart-btn {
+        background: var(--cd);
+        border-radius: 40px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--brn);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: all var(--tr);
+        cursor: pointer;
+        border: none;
+      }
+      .cart-btn:hover {
+        background: var(--sage);
+        color: var(--wh);
+      }
+      .cart-count {
+        background: var(--amb);
+        color: var(--wh);
+        font-size: 10px;
+        font-weight: 500;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /* PAGE HEADER */
+      .ph {
+        padding: 52px 40px 0;
+        max-width: 760px;
+      }
+      .ph-tag {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--amb);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ph-tag::before {
+        content: "";
+        width: 20px;
+        height: 1px;
+        background: var(--amb);
+      }
+      .ph-title {
+        font-family: var(--fd);
+        font-size: clamp(36px, 4.5vw, 60px);
+        font-weight: 500;
+        line-height: 1.05;
+        margin-bottom: 16px;
+      }
+      .ph-title em {
+        font-style: italic;
+        color: var(--sgd);
+      }
+      .ph-sub {
+        font-size: 16px;
+        color: var(--mut);
+        font-weight: 300;
+        line-height: 1.7;
+      }
+      /* FILTER BAR */
+      .filter-bar {
+        padding: 32px 40px 24px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+        border-bottom: 1px solid var(--cd);
+        position: sticky;
+        top: 72px;
+        background: rgba(247, 244, 238, 0.95);
+        backdrop-filter: blur(12px);
+        z-index: 90;
+      }
+      .filter-bar__label {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-right: 4px;
+        white-space: nowrap;
+      }
+      .pills {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex: 1;
+      }
+      .pill {
+        padding: 7px 16px;
+        border-radius: 40px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1.5px solid var(--cd);
+        background: var(--wh);
+        color: var(--bm);
+        transition: all var(--tr);
+        white-space: nowrap;
+      }
+      .pill:hover,
+      .pill.active {
+        background: var(--sgd);
+        color: var(--wh);
+        border-color: var(--sgd);
+      }
+      .sort-sel {
+        padding: 8px 14px;
+        border: 1.5px solid var(--cd);
+        border-radius: 40px;
+        font-family: var(--fb);
+        font-size: 13px;
+        color: var(--brn);
+        background: var(--wh);
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        transition: border-color var(--tr);
+      }
+      .sort-sel:focus {
+        border-color: var(--sage);
+      }
+      .results-count {
+        font-size: 13px;
+        color: var(--mut);
+        white-space: nowrap;
+      }
+      /* LAYOUT */
+      .content {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 0;
+        min-height: 60vh;
+      }
+      /* SIDEBAR FILTERS */
+      .sidebar {
+        padding: 32px 28px;
+        border-right: 1px solid var(--cd);
+        position: sticky;
+        top: 136px;
+        height: calc(100vh - 136px);
+        overflow-y: auto;
+      }
+      .sb-section {
+        margin-bottom: 28px;
+      }
+      .sb-title {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 12px;
+        font-weight: 500;
+      }
+      .sb-check {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 0;
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--bm);
+        transition: color var(--tr);
+      }
+      .sb-check:hover {
+        color: var(--sgd);
+      }
+      .sb-check input {
+        accent-color: var(--sgd);
+        cursor: pointer;
+      }
+      .sb-range {
+        width: 100%;
+        accent-color: var(--sgd);
+        margin: 8px 0;
+      }
+      .sb-range-vals {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--fm);
+        font-size: 11px;
+        color: var(--mut);
+      }
+      .sb-clear {
+        font-size: 12px;
+        color: var(--amb);
+        cursor: pointer;
+        padding: 4px 0;
+        font-weight: 500;
+      }
+      .sb-clear:hover {
+        color: var(--sgd);
+      }
+      /* GRID */
+      .grid-area {
+        padding: 28px 32px;
+      }
+      .prod-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+      }
+      /* PRODUCT CARD */
+      .pc {
+        background: var(--wh);
+        border-radius: var(--r);
+        overflow: hidden;
+        border: 1px solid var(--cd);
+        transition: all var(--tr);
+        cursor: pointer;
+      }
+      .pc:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 50px rgba(44, 36, 24, 0.1);
+        border-color: transparent;
+      }
+      .pc-img {
+        width: 100%;
+        aspect-ratio: 4/3;
+        overflow: hidden;
+        position: relative;
+        background: var(--cd);
+      }
+      .pc-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .pc:hover .pc-img img {
+        transform: scale(1.06);
+      }
+      .pbadge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      .bg-bestseller {
+        background: var(--sgd);
+        color: var(--wh);
+      }
+      .bg-hot {
+        background: var(--amb);
+        color: var(--wh);
+      }
+      .bg-new {
+        background: #3b8bd4;
+        color: var(--wh);
+      }
+      .bg-lowcal {
+        background: #1d9e75;
+        color: var(--wh);
+      }
+      .bg-vegan {
+        background: #639922;
+        color: var(--wh);
+      }
+      .bg-detox {
+        background: #7f77dd;
+        color: var(--wh);
+      }
+      .bg-deal {
+        background: var(--amb);
+        color: var(--wh);
+      }
+      .pc-body {
+        padding: 14px 16px 16px;
+      }
+      .pc-goal {
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 5px;
+      }
+      .pc-name {
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .pc-desc {
+        font-size: 13px;
+        color: var(--mut);
+        line-height: 1.5;
+        margin-bottom: 10px;
+      }
+      .macros {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .mt {
+        font-family: var(--fm);
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 20px;
+      }
+      .mt-p {
+        background: #eef5eb;
+        color: var(--sgd);
+      }
+      .mt-c {
+        background: #fdf0e6;
+        color: #8b4a1a;
+      }
+      .mt-f {
+        background: #eef2f8;
+        color: #185fa5;
+      }
+      .mt-k {
+        background: #f3efe0;
+        color: #5c4b35;
+      }
+      .pc-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .pc-cal {
+        font-family: var(--fm);
+        font-size: 12px;
+        color: var(--sage);
+        background: #eef5eb;
+        padding: 3px 9px;
+        border-radius: 20px;
+      }
+      .pc-price {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .pc-add {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--sgd);
+        color: var(--wh);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all var(--tr);
+        cursor: pointer;
+        border: none;
+      }
+      .pc-add:hover {
+        background: var(--sage);
+        transform: scale(1.1);
+      }
+      /* EMPTY */
+      .empty {
+        text-align: center;
+        padding: 80px 20px;
+        grid-column: 1/-1;
+      }
+      .empty-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+      }
+      .empty-text {
+        font-size: 16px;
+        color: var(--mut);
+      }
+      /* TOAST */
+      #toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: var(--sgd);
+        color: #fff;
+        padding: 12px 24px;
+        border-radius: 40px;
+        font-size: 14px;
+        z-index: 9999;
+        transition:
+          transform 0.35s ease,
+          opacity 0.35s ease;
+        opacity: 0;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      /* CART DRAWER */
+      .cart-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(44, 36, 24, 0.4);
+        z-index: 200;
+      }
+      .cart-overlay.open {
+        display: block;
+      }
+      .cart-drawer {
+        position: fixed;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 360px;
+        background: var(--wh);
+        z-index: 201;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(100%);
+        transition: transform var(--tr);
+      }
+      .cart-overlay.open .cart-drawer {
+        transform: translateX(0);
+      }
+      .cd-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      .cd-title {
+        font-family: var(--fd);
+        font-size: 22px;
+        font-weight: 500;
+      }
+      .cd-close {
+        font-size: 22px;
+        cursor: pointer;
+        color: var(--mut);
+        background: none;
+        border: none;
+      }
+      .cd-items {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .ci {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .ci-img {
+        width: 52px;
+        height: 52px;
+        border-radius: var(--rs);
+        overflow: hidden;
+        flex-shrink: 0;
+        background: var(--cd);
+      }
+      .ci-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .ci-name {
+        font-size: 14px;
+        font-weight: 500;
+        flex: 1;
+      }
+      .ci-cal {
+        font-family: var(--fm);
+        font-size: 11px;
+        color: var(--sage);
+      }
+      .ci-ctrl {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ci-qty-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 1px solid var(--cd);
+        background: var(--wh);
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--bm);
+        transition: all var(--tr);
+      }
+      .ci-qty-btn:hover {
+        background: var(--cd);
+      }
+      .ci-qty {
+        font-size: 14px;
+        font-weight: 500;
+        min-width: 20px;
+        text-align: center;
+      }
+      .ci-price {
+        font-size: 13px;
+        color: var(--mut);
+      }
+      .cd-empty {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+        color: var(--mut);
+      }
+      .cd-foot {
+        border-top: 1px solid var(--cd);
+        padding-top: 20px;
+        margin-top: 16px;
+      }
+      .cd-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 16px;
+      }
+      .cd-total-cal {
+        font-family: var(--fm);
+        font-size: 12px;
+        color: var(--sage);
+        margin-top: 3px;
+      }
+      /* RESPONSIVE */
+      @media (max-width: 1000px) {
+        .prod-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .content {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          position: static;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid var(--cd);
+        }
+      }
+      @media (max-width: 640px) {
+        .nav {
+          padding: 0 20px;
+        }
+        .nav__links {
+          display: none;
+        }
+        .ph,
+        .filter-bar,
+        .grid-area {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .prod-grid {
+          grid-template-columns: 1fr;
+        }
+        .cart-drawer {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast"></div>
+
+    <!-- CART OVERLAY -->
+    <div class="cart-overlay" id="cartOverlay" onclick="closeCartIfBg(event)">
+      <div class="cart-drawer" id="cartDrawer">
+        <div class="cd-head">
+          <div class="cd-title">Giỏ hàng</div>
+          <button class="cd-close" onclick="closeCart()">✕</button>
+        </div>
+        <div class="cd-items" id="cdItems"></div>
+        <div class="cd-foot" id="cdFoot" style="display: none">
+          <div class="cd-total">
+            <span>Tổng cộng</span>
+            <span id="cdTotalPrice">0đ</span>
+          </div>
+          <div class="cd-total-cal" id="cdTotalCal"></div>
+          <button
+            class="btn btn--solid"
+            style="
+              width: 100%;
+              justify-content: center;
+              margin-top: 14px;
+              padding: 14px;
+            "
+            onclick="checkoutAlert()"
+          >
+            Đặt hàng →
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <nav class="nav">
+      <a href="../index.html" class="nav__logo">Eat<span>lytics</span></a>
+      <ul class="nav__links">
+        <li><a href="../index.html#tdee">Tính TDEE</a></li>
+        <li><a href="#">Thực Đơn</a></li>
+        <li><a href="../index.html#goal-bulk">Tăng Cơ</a></li>
+        <li><a href="../index.html#goal-cut">Giảm Mỡ</a></li>
+        <li><a href="../index.html#blog">Bài Viết</a></li>
+      </ul>
+      <button class="cart-btn" onclick="openCart()">
+        🛒 Giỏ hàng <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </nav>
+
+    <!-- PAGE HEADER -->
+    <div class="ph">
+      <div class="ph-tag">Thực Đơn Eat Clean</div>
+      <h1 class="ph-title">Ăn đúng mục tiêu,<br /><em>đủ calo</em> mỗi ngày</h1>
+      <p class="ph-sub">
+        Tất cả sản phẩm đều được tính toán dinh dưỡng chính xác — chọn theo mục
+        tiêu hoặc loại dinh dưỡng của bạn.
+      </p>
+    </div>
+
+    <!-- FILTER BAR (top) -->
+    <div class="filter-bar">
+      <span class="filter-bar__label">Lọc:</span>
+      <div class="pills" id="topPills">
+        <div class="pill active" onclick="setFilter('all', this)">Tất Cả</div>
+        <div class="pill" onclick="setFilter('food', this)">🥗 Thức Ăn</div>
+        <div class="pill" onclick="setFilter('drink', this)">🥤 Đồ Uống</div>
+        <div class="pill" onclick="setFilter('combo', this)">🍱 Combo</div>
+        <div class="pill" onclick="setFilter('protein', this)">💪 Protein</div>
+        <div class="pill" onclick="setFilter('carb', this)">🌾 Carb</div>
+        <div class="pill" onclick="setFilter('fat', this)">🥑 Healthy Fat</div>
+        <div class="pill" onclick="setFilter('vitamin', this)">🌿 Vitamin</div>
+        <div class="pill" onclick="setFilter('bulk', this)">🏋️ Tăng Cơ</div>
+        <div class="pill" onclick="setFilter('cut', this)">🔥 Giảm Mỡ</div>
+      </div>
+      <select class="sort-sel" id="sortSel" onchange="sortProducts()">
+        <option value="default">Mặc định</option>
+        <option value="cal-asc">Calo: thấp → cao</option>
+        <option value="cal-desc">Calo: cao → thấp</option>
+        <option value="price-asc">Giá: thấp → cao</option>
+        <option value="price-desc">Giá: cao → thấp</option>
+        <option value="protein-desc">Protein: cao nhất</option>
+      </select>
+      <span class="results-count" id="resultsCount">8 sản phẩm</span>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="sb-section">
+          <div class="sb-title">Mục Tiêu</div>
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="bulk"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Tăng cân & cơ</label
+          >
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="cut"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Giảm mỡ</label
+          >
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="maintain"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Duy trì</label
+          >
+        </div>
+        <div class="sb-section">
+          <div class="sb-title">Loại Dinh Dưỡng</div>
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="protein"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Protein</label
+          >
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="carb"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Carb sạch</label
+          >
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="fat"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Healthy fat</label
+          >
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="vitamin"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Vitamin & detox</label
+          >
+        </div>
+        <div class="sb-section">
+          <div class="sb-title">Calo tối đa</div>
+          <input
+            type="range"
+            class="sb-range"
+            id="calRange"
+            min="50"
+            max="2500"
+            step="50"
+            value="2500"
+            oninput="updateCalRange(this.value)"
+          />
+          <div class="sb-range-vals">
+            <span>50</span><span id="calRangeVal">2,500 kcal</span>
+          </div>
+        </div>
+        <div class="sb-section">
+          <div class="sb-title">Danh Mục</div>
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="food"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Thức ăn</label
+          >
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="drink"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Đồ uống</label
+          >
+          <label class="sb-check"
+            ><input
+              type="checkbox"
+              value="combo"
+              onchange="sidebarFilter()"
+              checked
+            />
+            Combo ngày</label
+          >
+        </div>
+        <div class="sb-clear" onclick="clearFilters()">✕ Xóa tất cả bộ lọc</div>
+      </aside>
+
+      <!-- GRID -->
+      <div class="grid-area">
+        <div class="prod-grid" id="prodGrid"></div>
+      </div>
+    </div>
+
+    <!-- FOOTER MINI -->
+    <footer
+      style="
+        background: var(--brn);
+        color: rgba(255, 255, 255, 0.6);
+        padding: 28px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 60px;
+      "
+    >
+      <span
+        style="
+          font-family: var(--fd);
+          font-size: 20px;
+          font-weight: 600;
+          color: #fff;
+        "
+        >Eat<span style="color: #e8a86a">lytics</span></span
+      >
+      <span style="font-size: 13px">© 2026 Eatlytics · Ăn Sạch, Sống Đúng</span>
+      <a href="../index.html" style="font-size: 13px; color: var(--sgl)"
+        >← Về trang chủ</a
+      >
+    </footer>
+
+    <script>
+      /* ── FIREBASE CONFIG — thay bằng config thật ── */
+      const FB_CONFIG = {
+        apiKey: "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns",
+        authDomain: "eatlytics-14026.firebaseapp.com",
+        projectId: "eatlytics-14026",
+        storageBucket: "eatlytics-14026.firebasestorage.app",
+        messagingSenderId: "168055351880",
+        appId: "1:168055351880:web:a87ff75ffa97614557c67d",
+      };
+
+      let db = null;
+      (function () {
+        try {
+          if (FB_CONFIG.apiKey === "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns")
+            return;
+          if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
+          db = firebase.firestore();
+        } catch (e) {}
+      })();
+
+      async function track(col, data) {
+        const payload = {
+          ...data,
+          timestamp: new Date().toISOString(),
+          dateStr: new Date().toLocaleDateString("vi-VN"),
+        };
+        const local = JSON.parse(localStorage.getItem("eat_" + col) || "[]");
+        local.push(payload);
+        if (local.length > 300) local.splice(0, local.length - 300);
+        localStorage.setItem("eat_" + col, JSON.stringify(local));
+        if (!db) return;
+        try {
+          await db
+            .collection(col)
+            .add({
+              ...payload,
+              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+        } catch (e) {}
+      }
+
+      /* ── DATA ── */
+      const ALL_PRODS = [
+        {
+          id: 1,
+          name: "Món Chay Nhiều Protein",
+          desc: "Đậu hũ, quinoa, rau củ nướng, sốt tahini",
+          img: "https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg",
+          cat: "food",
+          goal: "maintain",
+          nt: "protein",
+          cal: 380,
+          p: 28,
+          c: 32,
+          f: 10,
+          price: 62000,
+          badge: "Chay",
+          bt: "vegan",
+        },
+        {
+          id: 2,
+          name: "Thịt Bò & Khoai Lang Nướng",
+          desc: "Thịt bò áp chảo, khoai lang nướng, rau xanh",
+          img: "https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg",
+          cat: "food",
+          goal: "bulk",
+          nt: "protein",
+          cal: 620,
+          p: 42,
+          c: 48,
+          f: 16,
+          price: 89000,
+          badge: "Best Seller",
+          bt: "bestseller",
+        },
+        {
+          id: 3,
+          name: "Ức Gà Tươi Áp Chảo",
+          desc: "Ức gà tươi áp chảo với gia vị thảo mộc",
+          img: "https://cdn.tgdd.vn/2020/12/content/3-800x500-6.jpg",
+          cat: "food",
+          goal: "cut",
+          nt: "protein",
+          cal: 290,
+          p: 45,
+          c: 4,
+          f: 8,
+          price: 58000,
+          badge: "Low Cal",
+          bt: "lowcal",
+        },
+        {
+          id: 4,
+          name: "Cơm Gạo Lứt Hạt Sen",
+          desc: "Gạo lứt nấu hạt sen, carb phức tạp lành mạnh",
+          img: "https://cdn.tgdd.vn/2020/07/CookProduct/2-1200x676-1.jpg",
+          cat: "food",
+          goal: "maintain",
+          nt: "carb",
+          cal: 310,
+          p: 8,
+          c: 62,
+          f: 3,
+          price: 38000,
+          badge: "",
+          bt: "",
+        },
+        {
+          id: 5,
+          name: "Sinh Tố Chuối Bơ Đậu Phộng",
+          desc: "Chuối, bơ, đậu phộng, sữa hạnh nhân",
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfKnysw6uOmXx5w--2KXbNGDL0n_oN9GXQ_Q&s",
+          cat: "drink",
+          goal: "bulk",
+          nt: "fat",
+          cal: 420,
+          p: 12,
+          c: 38,
+          f: 24,
+          price: 45000,
+          badge: "Hot",
+          bt: "hot",
+        },
+        {
+          id: 6,
+          name: "Nước Ép Cần Tây Detox",
+          desc: "Nước ép cần tây tươi, giải độc, hỗ trợ giảm viêm",
+          img: "https://vfa.gov.vn/storage/upload/23153-nuoc-can-tay-2.jpg",
+          cat: "drink",
+          goal: "cut",
+          nt: "vitamin",
+          cal: 45,
+          p: 2,
+          c: 9,
+          f: 0,
+          price: 35000,
+          badge: "Detox",
+          bt: "detox",
+        },
+        {
+          id: 7,
+          name: "Salad Quinoa Cá Ngừ",
+          desc: "Quinoa, cá ngừ nguyên chất, rau củ tươi",
+          img: "https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg",
+          cat: "food",
+          goal: "cut",
+          nt: "protein",
+          cal: 360,
+          p: 32,
+          c: 30,
+          f: 10,
+          price: 72000,
+          badge: "Mới",
+          bt: "new",
+        },
+        {
+          id: 8,
+          name: "Gói Ngày Tăng Cơ 2,400 kcal",
+          desc: "Combo 3 bữa đầy đủ macro cho ngày tập nặng",
+          img: "https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg",
+          cat: "combo",
+          goal: "bulk",
+          nt: "protein",
+          cal: 2400,
+          p: 180,
+          c: 240,
+          f: 72,
+          price: 195000,
+          badge: "Tiết Kiệm",
+          bt: "deal",
+        },
+      ];
+
+      let currentFilter = "all";
+      let currentSort = "default";
+      let maxCal = 2500;
+      let cart = [];
+
+      const goalLabel = {
+        cut: "Giảm Mỡ",
+        bulk: "Tăng Cơ",
+        maintain: "Duy Trì",
+      };
+      const fmt = (n) => n.toLocaleString("vi-VN") + "đ";
+
+      function getFiltered() {
+        const checkedGoals = [
+          ...document.querySelectorAll(
+            '.sb-check input[value="bulk"],input[value="cut"],input[value="maintain"]',
+          ),
+        ]
+          .filter((x) => x.checked)
+          .map((x) => x.value);
+        const checkedNTs = [
+          ...document.querySelectorAll(
+            '.sb-check input[value="protein"],input[value="carb"],input[value="fat"],input[value="vitamin"]',
+          ),
+        ]
+          .filter((x) => x.checked)
+          .map((x) => x.value);
+        const checkedCats = [
+          ...document.querySelectorAll(
+            '.sb-check input[value="food"],input[value="drink"],input[value="combo"]',
+          ),
+        ]
+          .filter((x) => x.checked)
+          .map((x) => x.value);
+
+        let items = ALL_PRODS.filter((p) => {
+          if (
+            currentFilter !== "all" &&
+            p.cat !== currentFilter &&
+            p.goal !== currentFilter &&
+            p.nt !== currentFilter
+          )
+            return false;
+          if (!checkedGoals.includes(p.goal)) return false;
+          if (!checkedNTs.includes(p.nt)) return false;
+          if (!checkedCats.includes(p.cat)) return false;
+          if (p.cal > maxCal) return false;
+          return true;
+        });
+
+        if (currentSort === "cal-asc") items.sort((a, b) => a.cal - b.cal);
+        else if (currentSort === "cal-desc")
+          items.sort((a, b) => b.cal - a.cal);
+        else if (currentSort === "price-asc")
+          items.sort((a, b) => a.price - b.price);
+        else if (currentSort === "price-desc")
+          items.sort((a, b) => b.price - a.price);
+        else if (currentSort === "protein-desc")
+          items.sort((a, b) => b.p - a.p);
+        return items;
+      }
+
+      function render() {
+        const items = getFiltered();
+        document.getElementById("resultsCount").textContent =
+          items.length + " sản phẩm";
+        const grid = document.getElementById("prodGrid");
+        if (!items.length) {
+          grid.innerHTML =
+            '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">Không tìm thấy sản phẩm phù hợp.<br/>Thử thay đổi bộ lọc nhé!</div></div>';
+          return;
+        }
+        grid.innerHTML = items
+          .map(
+            (p) => `
+    <div class="pc" onclick="viewProduct(${p.id})">
+      <div class="pc-img">
+        <img src="${p.img}" alt="${p.name}" loading="lazy"/>
+        ${p.badge ? `<span class="pbadge bg-${p.bt}">${p.badge}</span>` : ""}
+      </div>
+      <div class="pc-body">
+        <div class="pc-goal">${goalLabel[p.goal] || ""}</div>
+        <div class="pc-name">${p.name}</div>
+        <div class="pc-desc">${p.desc}</div>
+        <div class="macros">
+          <span class="mt mt-p">P: ${p.p}g</span>
+          <span class="mt mt-c">C: ${p.c}g</span>
+          <span class="mt mt-f">F: ${p.f}g</span>
+          <span class="mt mt-k">${p.cal} kcal</span>
+        </div>
+        <div class="pc-foot">
+          <span class="pc-price">${fmt(p.price)}</span>
+          <button class="pc-add" onclick="addCart(event,${p.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+
+        /* Track product views */
+        items.forEach((p) =>
+          track("events", {
+            type: "product_view",
+            productId: p.id,
+            productName: p.name,
+            goal: p.goal,
+            cal: p.cal,
+            page: "products",
+          }),
+        );
+      }
+
+      function setFilter(f, el) {
+        currentFilter = f;
+        document
+          .querySelectorAll(".pill")
+          .forEach((p) => p.classList.remove("active"));
+        if (el) el.classList.add("active");
+        render();
+      }
+
+      function sortProducts() {
+        currentSort = document.getElementById("sortSel").value;
+        render();
+      }
+
+      function updateCalRange(v) {
+        maxCal = +v;
+        document.getElementById("calRangeVal").textContent =
+          (+v).toLocaleString() + " kcal";
+        render();
+      }
+
+      function sidebarFilter() {
+        render();
+      }
+
+      function clearFilters() {
+        currentFilter = "all";
+        currentSort = "default";
+        maxCal = 2500;
+        document
+          .querySelectorAll(".sb-check input")
+          .forEach((x) => (x.checked = true));
+        document
+          .querySelectorAll(".pill")
+          .forEach((p) => p.classList.remove("active"));
+        document.querySelector(".pill").classList.add("active");
+        document.getElementById("sortSel").value = "default";
+        document.getElementById("calRange").value = 2500;
+        document.getElementById("calRangeVal").textContent = "2,500 kcal";
+        render();
+      }
+
+      function viewProduct(id) {
+        const p = ALL_PRODS.find((x) => x.id === id);
+        if (!p) return;
+        track("events", {
+          type: "product_click",
+          productId: p.id,
+          productName: p.name,
+        });
+      }
+
+      /* ── CART ── */
+      function addCart(event, id) {
+        event.stopPropagation();
+        const p = ALL_PRODS.find((x) => x.id === id);
+        if (!p) return;
+        const ex = cart.find((x) => x.id === id);
+        if (ex) ex.qty++;
+        else cart.push({ ...p, qty: 1 });
+        updateCartUI();
+        track("events", {
+          type: "add_to_cart",
+          productId: p.id,
+          productName: p.name,
+          price: p.price,
+        });
+        showToast('✓ Đã thêm "' + p.name + '"');
+      }
+
+      function updateCartUI() {
+        const total = cart.reduce((s, x) => s + x.qty, 0);
+        document.getElementById("cartCount").textContent = total;
+        const el = document.getElementById("cdItems");
+        const foot = document.getElementById("cdFoot");
+        if (!cart.length) {
+          el.innerHTML =
+            '<div class="cd-empty"><span style="font-size:40px;">🛒</span><span>Giỏ hàng trống</span></div>';
+          foot.style.display = "none";
+          return;
+        }
+        el.innerHTML = cart
+          .map(
+            (p) => `
+    <div class="ci">
+      <div class="ci-img"><img src="${p.img}" alt="${p.name}" loading="lazy"/></div>
+      <div style="flex:1;">
+        <div class="ci-name">${p.name}</div>
+        <div class="ci-cal">${p.cal} kcal · ${fmt(p.price)}</div>
+      </div>
+      <div class="ci-ctrl">
+        <button class="ci-qty-btn" onclick="changeQty(${p.id},-1)">−</button>
+        <span class="ci-qty">${p.qty}</span>
+        <button class="ci-qty-btn" onclick="changeQty(${p.id},1)">+</button>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+        const totalPrice = cart.reduce((s, x) => s + x.price * x.qty, 0);
+        const totalCal = cart.reduce((s, x) => s + x.cal * x.qty, 0);
+        document.getElementById("cdTotalPrice").textContent = fmt(totalPrice);
+        document.getElementById("cdTotalCal").textContent =
+          "Tổng calo: " + totalCal.toLocaleString() + " kcal";
+        foot.style.display = "block";
+      }
+
+      function changeQty(id, delta) {
+        const ex = cart.find((x) => x.id === id);
+        if (!ex) return;
+        ex.qty += delta;
+        if (ex.qty <= 0) cart = cart.filter((x) => x.id !== id);
+        updateCartUI();
+      }
+
+      function openCart() {
+        document.getElementById("cartOverlay").classList.add("open");
+        updateCartUI();
+      }
+      function closeCart() {
+        document.getElementById("cartOverlay").classList.remove("open");
+      }
+      function closeCartIfBg(e) {
+        if (e.target === document.getElementById("cartOverlay")) closeCart();
+      }
+
+      function checkoutAlert() {
+        const total = fmt(cart.reduce((s, x) => s + x.price * x.qty, 0));
+        alert(
+          "📦 Đặt hàng thành công!\n\nTổng: " +
+            total +
+            "\n\nChúng tôi sẽ liên hệ xác nhận trong vòng 30 phút.\nHoặc gọi: 0909 123 456",
+        );
+        cart = [];
+        updateCartUI();
+        closeCart();
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.opacity = "1";
+        t.style.transform = "translateX(-50%) translateY(0)";
+        clearTimeout(t._t);
+        t._t = setTimeout(() => {
+          t.style.opacity = "0";
+          t.style.transform = "translateX(-50%) translateY(80px)";
+        }, 2400);
+      }
+
+      /* ── URL PARAM FILTER ── */
+      const urlGoal = new URLSearchParams(window.location.search).get("goal");
+      if (urlGoal) {
+        currentFilter = urlGoal;
+        document.querySelectorAll(".pill").forEach((p) => {
+          const txt = p.textContent.toLowerCase();
+          p.classList.toggle(
+            "active",
+            txt.includes(urlGoal) || (urlGoal === "all" && txt.includes("tất")),
+          );
+        });
+      }
+
+      /* ── INIT ── */
+      render();
+      track("events", { type: "page_view", page: "products" });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Blog Kiến Thức Eat Clean — Eatlytics</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f7f4ee;
+        --cd: #ede8df;
+        --sage: #6b8f5e;
+        --sgl: #a8c49a;
+        --sgd: #3d5934;
+        --amb: #c87941;
+        --al: #e8a86a;
+        --brn: #2c2418;
+        --bm: #5c4b35;
+        --mut: #8c7b68;
+        --wh: #fff;
+        --fd: "Cormorant Garamond", serif;
+        --fb: "DM Sans", sans-serif;
+        --fm: "DM Mono", monospace;
+        --r: 16px;
+        --rs: 8px;
+        --tr: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--cream);
+        color: var(--brn);
+        font-family: var(--fb);
+        font-size: 16px;
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font-family: var(--fb);
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        background: rgba(247, 244, 238, 0.93);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--cd);
+      }
+      .nav__logo {
+        font-family: var(--fd);
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--sgd);
+      }
+      .nav__logo span {
+        color: var(--amb);
+      }
+      .nav__links {
+        display: flex;
+        gap: 28px;
+      }
+      .nav__links a {
+        font-size: 14px;
+        color: var(--bm);
+        transition: color var(--tr);
+      }
+      .nav__links a:hover {
+        color: var(--sgd);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all var(--tr);
+        cursor: pointer;
+      }
+      .btn--solid {
+        background: var(--sgd);
+        color: var(--wh);
+      }
+      .btn--solid:hover {
+        background: var(--sage);
+        transform: translateY(-1px);
+      }
+      .btn--outline {
+        border: 1.5px solid var(--sage);
+        color: var(--sgd);
+      }
+      .btn--outline:hover {
+        background: var(--sage);
+        color: var(--wh);
+      }
+
+      /* HEADER */
+      .ph {
+        padding: 60px 40px 48px;
+        max-width: 760px;
+      }
+      .ph-tag {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--amb);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ph-tag::before {
+        content: "";
+        width: 20px;
+        height: 1px;
+        background: var(--amb);
+      }
+      .ph-title {
+        font-family: var(--fd);
+        font-size: clamp(36px, 5vw, 60px);
+        font-weight: 500;
+        line-height: 1.05;
+        margin-bottom: 16px;
+      }
+      .ph-title em {
+        font-style: italic;
+        color: var(--sgd);
+      }
+      .ph-sub {
+        font-size: 16px;
+        color: var(--mut);
+        font-weight: 300;
+        line-height: 1.7;
+      }
+
+      /* CATEGORY PILLS */
+      .cat-bar {
+        padding: 0 40px 32px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .cpill {
+        padding: 7px 18px;
+        border-radius: 40px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1.5px solid var(--cd);
+        background: var(--wh);
+        color: var(--bm);
+        transition: all var(--tr);
+      }
+      .cpill:hover,
+      .cpill.active {
+        background: var(--sgd);
+        color: var(--wh);
+        border-color: var(--sgd);
+      }
+
+      /* FEATURED POST */
+      .featured {
+        padding: 0 40px 48px;
+      }
+      .fp {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: 0;
+        background: var(--wh);
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--cd);
+        cursor: pointer;
+        transition: all var(--tr);
+      }
+      .fp:hover {
+        box-shadow: 0 20px 60px rgba(44, 36, 24, 0.1);
+        border-color: transparent;
+        transform: translateY(-3px);
+      }
+      .fp-img {
+        overflow: hidden;
+        height: 400px;
+      }
+      .fp-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .fp:hover .fp-img img {
+        transform: scale(1.04);
+      }
+      .fp-body {
+        padding: 44px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .fp-tag {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--amb);
+        margin-bottom: 14px;
+        font-weight: 500;
+      }
+      .fp-title {
+        font-family: var(--fd);
+        font-size: clamp(24px, 2.5vw, 34px);
+        font-weight: 500;
+        line-height: 1.2;
+        margin-bottom: 14px;
+      }
+      .fp-excerpt {
+        font-size: 15px;
+        color: var(--mut);
+        line-height: 1.7;
+        margin-bottom: 24px;
+        font-weight: 300;
+      }
+      .fp-meta {
+        font-size: 13px;
+        color: var(--mut);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .fp-read {
+        color: var(--sage);
+        font-weight: 500;
+      }
+
+      /* GRID POSTS */
+      .section-title {
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 20px;
+        padding: 0 40px;
+        font-weight: 500;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding: 0 40px 60px;
+      }
+      .post-card {
+        background: var(--wh);
+        border-radius: var(--r);
+        overflow: hidden;
+        border: 1px solid var(--cd);
+        transition: all var(--tr);
+        cursor: pointer;
+      }
+      .post-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 40px rgba(44, 36, 24, 0.08);
+        border-color: transparent;
+      }
+      .post-card__img {
+        overflow: hidden;
+        height: 200px;
+        background: var(--cd);
+      }
+      .post-card__img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .post-card:hover .post-card__img img {
+        transform: scale(1.05);
+      }
+      .post-card__body {
+        padding: 22px;
+      }
+      .post-tag {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      .post-title {
+        font-family: var(--fd);
+        font-size: 19px;
+        font-weight: 500;
+        line-height: 1.25;
+        margin-bottom: 8px;
+      }
+      .post-excerpt {
+        font-size: 13px;
+        color: var(--mut);
+        line-height: 1.6;
+        margin-bottom: 14px;
+      }
+      .post-meta {
+        font-size: 12px;
+        color: var(--mut);
+        display: flex;
+        justify-content: space-between;
+      }
+      .post-read {
+        color: var(--sage);
+        font-weight: 500;
+      }
+
+      /* ARTICLE MODAL */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(44, 36, 24, 0.55);
+        z-index: 200;
+        overflow-y: auto;
+        padding: 40px 20px;
+      }
+      .modal-overlay.open {
+        display: flex;
+        justify-content: center;
+      }
+      .modal {
+        background: var(--wh);
+        border-radius: 24px;
+        max-width: 720px;
+        width: 100%;
+        padding: 0;
+        overflow: hidden;
+        position: relative;
+        animation: slideUp 0.35s ease;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .modal-close {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 18px;
+        color: var(--brn);
+        z-index: 10;
+        border: none;
+        transition: background var(--tr);
+      }
+      .modal-close:hover {
+        background: rgba(0, 0, 0, 0.15);
+      }
+      .modal-img {
+        height: 280px;
+        overflow: hidden;
+      }
+      .modal-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .modal-body {
+        padding: 36px;
+      }
+      .modal-tag {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--amb);
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .modal-title {
+        font-family: var(--fd);
+        font-size: clamp(24px, 3vw, 36px);
+        font-weight: 500;
+        line-height: 1.15;
+        margin-bottom: 12px;
+      }
+      .modal-meta {
+        font-size: 13px;
+        color: var(--mut);
+        margin-bottom: 24px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--cd);
+      }
+      .modal-content {
+        font-size: 15px;
+        line-height: 1.8;
+        color: var(--bm);
+      }
+      .modal-content h3 {
+        font-family: var(--fd);
+        font-size: 22px;
+        font-weight: 500;
+        margin: 28px 0 10px;
+        color: var(--brn);
+      }
+      .modal-content p {
+        margin-bottom: 16px;
+      }
+      .modal-content ul {
+        padding-left: 20px;
+        margin-bottom: 16px;
+      }
+      .modal-content ul li {
+        margin-bottom: 8px;
+      }
+      .modal-content .highlight {
+        background: #eef5eb;
+        border-left: 3px solid var(--sage);
+        padding: 14px 18px;
+        border-radius: 0 var(--rs) var(--rs) 0;
+        margin: 20px 0;
+        font-size: 14px;
+        color: var(--sgd);
+        line-height: 1.65;
+      }
+      .modal-content .formula {
+        background: var(--cream);
+        border-radius: var(--rs);
+        padding: 14px 18px;
+        font-family: var(--fm);
+        font-size: 13px;
+        color: var(--sgd);
+        margin: 16px 0;
+      }
+      .modal-cta {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--cd);
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      /* NEWSLETTER */
+      .nl {
+        background: var(--sgd);
+        margin: 0 40px 60px;
+        border-radius: 24px;
+        padding: 52px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        align-items: center;
+      }
+      .nl-tag {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sgl);
+        margin-bottom: 12px;
+      }
+      .nl-title {
+        font-family: var(--fd);
+        font-size: clamp(24px, 3vw, 36px);
+        font-weight: 500;
+        color: var(--wh);
+        margin-bottom: 12px;
+      }
+      .nl-sub {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.65);
+        line-height: 1.7;
+      }
+      .nl-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .nl-in {
+        padding: 12px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: var(--rs);
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--wh);
+        font-family: var(--fb);
+        font-size: 14px;
+        outline: none;
+        transition: border-color var(--tr);
+      }
+      .nl-in::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      .nl-in:focus {
+        border-color: var(--sgl);
+      }
+      .nl-success {
+        display: none;
+        color: var(--wh);
+        text-align: center;
+        padding: 20px;
+      }
+      .nl-success.show {
+        display: block;
+      }
+
+      /* FOOTER */
+      footer {
+        background: var(--brn);
+        color: rgba(255, 255, 255, 0.6);
+        padding: 28px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      @media (max-width: 960px) {
+        .fp {
+          grid-template-columns: 1fr;
+        }
+        .fp-img {
+          height: 240px;
+        }
+        .fp-body {
+          padding: 28px;
+        }
+        .grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .nl {
+          grid-template-columns: 1fr;
+          padding: 36px;
+        }
+        .nav__links {
+          display: none;
+        }
+        .nav {
+          padding: 0 20px;
+        }
+      }
+      @media (max-width: 640px) {
+        .ph,
+        .cat-bar,
+        .featured,
+        .grid,
+        .section-title,
+        .nl {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .modal-body {
+          padding: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalBg(event)">
+      <div class="modal" id="modal">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-img"><img id="modalImg" src="" alt="" /></div>
+        <div class="modal-body">
+          <div class="modal-tag" id="modalTag"></div>
+          <h1 class="modal-title" id="modalTitle"></h1>
+          <div class="modal-meta" id="modalMeta"></div>
+          <div class="modal-content" id="modalContent"></div>
+          <div class="modal-cta">
+            <a href="tdee.html" class="btn btn--solid">⚡ Tính TDEE của bạn</a>
+            <a href="products.html" class="btn btn--outline">Xem thực đơn →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <nav class="nav">
+      <a href="../index.html" class="nav__logo">Eat<span>lytics</span></a>
+      <ul class="nav__links">
+        <li><a href="../index.html">Trang Chủ</a></li>
+        <li><a href="products.html">Thực Đơn</a></li>
+        <li><a href="tdee.html">Tính TDEE</a></li>
+      </ul>
+      <a
+        href="tdee.html"
+        class="btn btn--outline"
+        style="font-size: 13px; padding: 9px 18px"
+        >Tính TDEE →</a
+      >
+    </nav>
+
+    <!-- HEADER -->
+    <div class="ph">
+      <div class="ph-tag">Kiến Thức Eat Clean</div>
+      <h1 class="ph-title">Ăn đúng bắt đầu từ<br /><em>hiểu đúng</em></h1>
+      <p class="ph-sub">
+        Kiến thức dinh dưỡng thực tế — từ cách tính calo đến xây dựng thực đơn
+        phù hợp với từng mục tiêu.
+      </p>
+    </div>
+
+    <!-- CATEGORY PILLS -->
+    <div class="cat-bar">
+      <div class="cpill active" onclick="filterPosts('all', this)">Tất Cả</div>
+      <div class="cpill" onclick="filterPosts('dinh-duong', this)">
+        🔬 Dinh Dưỡng
+      </div>
+      <div class="cpill" onclick="filterPosts('tang-co', this)">💪 Tăng Cơ</div>
+      <div class="cpill" onclick="filterPosts('giam-mo', this)">🔥 Giảm Mỡ</div>
+      <div class="cpill" onclick="filterPosts('eat-clean', this)">
+        🥗 Eat Clean
+      </div>
+    </div>
+
+    <!-- FEATURED -->
+    <div class="featured">
+      <div class="fp" onclick="openPost(0)">
+        <div class="fp-img">
+          <img
+            src="https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg"
+            alt="TDEE"
+          />
+        </div>
+        <div class="fp-body">
+          <div class="fp-tag">Dinh Dưỡng · Nổi Bật</div>
+          <h2 class="fp-title">
+            TDEE là gì và tại sao đây là con số quan trọng nhất trong hành trình
+            eat clean?
+          </h2>
+          <p class="fp-excerpt">
+            Nhiều người tập luyện và ăn kiêng cả năm mà không thấy kết quả — lý
+            do thường là vì họ không biết cơ thể mình thực sự cần bao nhiêu calo
+            mỗi ngày...
+          </p>
+          <div class="fp-meta">
+            <span>8 phút đọc · 28/03/2026</span
+            ><span class="fp-read">Đọc ngay →</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID POSTS -->
+    <div class="section-title">Bài viết mới nhất</div>
+    <div class="grid" id="postsGrid"></div>
+
+    <!-- NEWSLETTER -->
+    <div class="nl">
+      <div>
+        <div class="nl-tag">Newsletter Miễn Phí</div>
+        <div class="nl-title">Kiến thức eat clean mỗi tuần thẳng vào inbox</div>
+        <div class="nl-sub">
+          Bí quyết dinh dưỡng, thực đơn mẫu và ưu đãi độc quyền. Không spam.
+        </div>
+      </div>
+      <div id="nlWrap">
+        <form class="nl-form" onsubmit="nlSubmit(event)">
+          <input
+            class="nl-in"
+            type="text"
+            id="nlName"
+            placeholder="Họ và tên *"
+            required
+          />
+          <input
+            class="nl-in"
+            type="email"
+            id="nlEmail"
+            placeholder="Email của bạn *"
+            required
+          />
+          <select
+            class="nl-in"
+            id="nlGoal"
+            style="appearance: none; cursor: pointer"
+          >
+            <option value="">-- Mục tiêu của bạn --</option>
+            <option value="cut">Giảm mỡ</option>
+            <option value="bulk">Tăng cân & cơ</option>
+            <option value="maintain">Duy trì & ăn sạch</option>
+          </select>
+          <button
+            type="submit"
+            class="btn btn--amber"
+            style="width: 100%; justify-content: center; padding: 13px"
+          >
+            Đăng ký miễn phí →
+          </button>
+        </form>
+      </div>
+      <div class="nl-success" id="nlSuccess">
+        <div style="font-size: 36px; margin-bottom: 10px">✅</div>
+        <div style="font-size: 17px; font-weight: 500; margin-bottom: 6px">
+          Đăng ký thành công!
+        </div>
+        <div style="font-size: 14px; color: rgba(255, 255, 255, 0.7)">
+          Chúng tôi sẽ gửi nội dung đầu tiên cho bạn trong vòng 24 giờ.
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <span
+        style="
+          font-family: var(--fd);
+          font-size: 20px;
+          font-weight: 600;
+          color: #fff;
+        "
+        >Eat<span style="color: #e8a86a">lytics</span></span
+      >
+      <span style="font-size: 13px">© 2026 Eatlytics · Ăn Sạch, Sống Đúng</span>
+      <a href="../index.html" style="font-size: 13px; color: var(--sgl)"
+        >← Về trang chủ</a
+      >
+    </footer>
+
+    <script>
+      /* ── POSTS DATA ── */
+      const POSTS = [
+        {
+          id: 0,
+          cat: "dinh-duong",
+          tag: "Dinh Dưỡng",
+          title:
+            "TDEE là gì và tại sao đây là con số quan trọng nhất trong hành trình eat clean?",
+          excerpt:
+            "Nhiều người tập luyện và ăn kiêng cả năm mà không thấy kết quả. Lý do thường là vì họ không biết cơ thể mình cần bao nhiêu calo mỗi ngày.",
+          img: "https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg",
+          read: "8 phút",
+          date: "28/03/2026",
+          content: `
+      <p>TDEE — <strong>Total Daily Energy Expenditure</strong> — là tổng lượng calo bạn đốt mỗi ngày, bao gồm cả hoạt động thể chất. Đây là con số nền tảng của mọi kế hoạch dinh dưỡng.</p>
+      <div class="highlight">Nguyên tắc đơn giản: ăn ít hơn TDEE → giảm cân · ăn bằng TDEE → duy trì · ăn nhiều hơn TDEE → tăng cân. Không có gì phức tạp hơn.</div>
+      <h3>Tại sao nhiều người tập mãi không thấy kết quả?</h3>
+      <p>Câu trả lời thường là "ăn nhiều hơn mình nghĩ" hoặc "ăn ít hơn cơ thể cần". Cả hai đều xuất phát từ việc không biết TDEE của mình là bao nhiêu.</p>
+      <p>Ví dụ: một người nữ 55kg, cao 160cm, tập gym 4 buổi/tuần có TDEE khoảng 1,850 kcal/ngày. Nếu mục tiêu giảm mỡ, cô ấy cần ăn khoảng 1,350 kcal — không phải "ăn ít thôi" hay "kiêng tinh bột".</p>
+      <h3>Cách tính TDEE chính xác nhất</h3>
+      <div class="formula">BMR (Nam) = 10 × kg + 6.25 × cm − 5 × tuổi + 5
+BMR (Nữ) = 10 × kg + 6.25 × cm − 5 × tuổi − 161
+TDEE = BMR × Hệ số hoạt động</div>
+      <p>Sau khi có TDEE, điều chỉnh theo mục tiêu:</p>
+      <ul>
+        <li><strong>Giảm mỡ:</strong> TDEE − 300 đến 500 kcal (giảm ~0.3–0.5kg/tuần)</li>
+        <li><strong>Tăng cơ:</strong> TDEE + 200 đến 300 kcal (lean bulk, hạn chế tích mỡ)</li>
+        <li><strong>Duy trì:</strong> ăn bằng TDEE</li>
+      </ul>
+      <h3>Sau khi có TDEE, làm gì tiếp theo?</h3>
+      <p>Phân bổ macro: Protein 2g/kg cân nặng (đặc biệt quan trọng khi giảm mỡ để giữ cơ), Fat 25–30% tổng calo, Carb phần còn lại. Đây là nền tảng để chọn thực đơn phù hợp.</p>
+      <div class="highlight">Eatlytics tính TDEE và phân bổ macro cho bạn chỉ trong 10 giây. Sau đó gợi ý ngay combo thực đơn đáp ứng đúng nhu cầu calo.</div>
+    `,
+        },
+        {
+          id: 1,
+          cat: "tang-co",
+          tag: "Tăng Cơ",
+          title:
+            "Protein nạp bao nhiêu là đủ khi tập gym? Sự thật mà nhiều người hiểu sai",
+          excerpt:
+            "Uống whey xong rồi nhưng cơ vẫn không lên? Vấn đề có thể không phải là loại protein mà là lượng protein và thời điểm nạp.",
+          img: "https://cdn.tgdd.vn/2020/12/content/3-800x500-6.jpg",
+          read: "6 phút",
+          date: "25/03/2026",
+          content: `
+      <p>Protein là nguyên liệu xây dựng cơ bắp. Nhưng "bao nhiêu là đủ" lại là câu hỏi mà rất nhiều người tập gym trả lời sai.</p>
+      <div class="highlight">Con số được nghiên cứu khoa học đồng thuận: 1.6–2.2g protein / kg cân nặng mỗi ngày là tối ưu cho tăng cơ. Nhiều hơn không có thêm lợi ích.</div>
+      <h3>Ví dụ thực tế</h3>
+      <p>Nam 70kg tập gym muốn tăng cơ → cần 112–154g protein/ngày. Điều này có thể đạt được qua:</p>
+      <ul>
+        <li>200g ức gà: ~60g protein</li>
+        <li>3 quả trứng: ~18g protein</li>
+        <li>1 hũ Greek yogurt: ~15g protein</li>
+        <li>1 muỗng whey protein: ~25g protein</li>
+      </ul>
+      <p>Tổng: ~118g — đủ cho một ngày tập không quá nặng.</p>
+      <h3>Thời điểm nạp protein có quan trọng không?</h3>
+      <p>Nghiên cứu hiện đại cho thấy "anabolic window" (cửa sổ 30 phút sau tập) không quan trọng như trước nghĩ. Điều thực sự quan trọng là tổng lượng protein trong ngày và phân bổ đều qua các bữa (~30–40g/bữa).</p>
+      <h3>Protein từ thực phẩm tự nhiên vs supplement</h3>
+      <p>Thực phẩm tự nhiên như thịt, cá, trứng, đậu hũ luôn được ưu tiên vì đi kèm nhiều vi chất. Whey protein chỉ là bổ sung khi khó đạt đủ qua thực phẩm — không phải thứ bắt buộc.</p>
+      <div class="highlight">Eatlytics tính sẵn lượng protein cần thiết dựa trên cân nặng và mục tiêu của bạn. Sau đó gợi ý món ăn giàu protein phù hợp với từng bữa.</div>
+    `,
+        },
+        {
+          id: 2,
+          cat: "giam-mo",
+          tag: "Giảm Mỡ",
+          title: "Thực đơn giảm mỡ 7 ngày: no đủ, đủ protein, không nhàm chán",
+          excerpt:
+            "Giảm mỡ không có nghĩa là nhịn ăn hay ăn rau trắng mãi. Bí quyết là ăn đủ protein để giữ cơ và kiểm soát calo tổng.",
+          img: "https://vfa.gov.vn/storage/upload/23153-nuoc-can-tay-2.jpg",
+          read: "7 phút",
+          date: "22/03/2026",
+          content: `
+      <p>Giảm mỡ không bao giờ là "nhịn ăn" — đó là cách dễ nhất để mất cơ bắp cùng với mỡ, làm chậm quá trình trao đổi chất và dễ tăng cân trở lại.</p>
+      <div class="highlight">Nguyên tắc giảm mỡ khoa học: thâm hụt calo 300–500 kcal/ngày + đủ protein (2g/kg) + duy trì tập luyện = giảm mỡ, giữ cơ.</div>
+      <h3>Thực đơn mẫu 1,500 kcal cho nữ 55kg</h3>
+      <ul>
+        <li><strong>Sáng:</strong> Trứng luộc 2 quả + bánh mì đen 1 lát + cà phê đen (~350 kcal)</li>
+        <li><strong>Trưa:</strong> Ức gà 150g + cơm gạo lứt 100g + rau xào (~450 kcal)</li>
+        <li><strong>Chiều tối:</strong> Cá hồi 120g + khoai lang 100g + salad (~420 kcal)</li>
+        <li><strong>Snack:</strong> Nước ép cần tây + 1 nắm hạt điều (~280 kcal)</li>
+      </ul>
+      <p>Tổng: ~1,500 kcal · Protein: ~120g · Đủ cho ngày tập nhẹ.</p>
+      <h3>Sai lầm phổ biến nhất khi giảm mỡ</h3>
+      <ul>
+        <li>Cắt hoàn toàn tinh bột: carb không phải kẻ thù — lượng calo mới là vấn đề</li>
+        <li>Ăn quá ít protein: dưới 1.5g/kg sẽ mất cơ nhanh khi thâm hụt calo</li>
+        <li>Thâm hụt quá nhiều (>700 kcal): cơ thể phản ứng bằng cách giảm trao đổi chất</li>
+        <li>Bỏ bữa: dễ bù calo quá mức ở bữa tiếp theo</li>
+      </ul>
+      <h3>Theo dõi tiến độ đúng cách</h3>
+      <p>Đừng chỉ nhìn vào cân nặng — nó dao động 1–2kg mỗi ngày do nước. Thay vào đó, theo dõi: vòng eo, ảnh tiến độ mỗi 2 tuần, và cảm giác sức mạnh khi tập. Nếu sau 3 tuần không có thay đổi, giảm thêm 100–150 kcal/ngày.</p>
+      <div class="highlight">Eatlytics cung cấp combo thực đơn giảm mỡ với calo đã được tính sẵn — bạn chỉ cần đặt hàng và ăn đúng kế hoạch.</div>
+    `,
+        },
+        {
+          id: 3,
+          cat: "eat-clean",
+          tag: "Eat Clean",
+          title:
+            "Eat clean là gì? Hướng dẫn bắt đầu từ con số 0 không phức tạp",
+          excerpt:
+            "Eat clean không phải là một chế độ ăn kiêng khắt khe — đó là cách tiếp cận thực phẩm lành mạnh, đơn giản và bền vững hơn.",
+          img: "https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg",
+          read: "5 phút",
+          date: "18/03/2026",
+          content: `
+      <p>Eat clean — theo nghĩa đơn giản nhất — là ưu tiên thực phẩm ở trạng thái gần tự nhiên nhất có thể và hạn chế thực phẩm chế biến sẵn.</p>
+      <div class="highlight">Eat clean không có danh sách "thực phẩm cấm". Đó là về tỷ lệ: 80% thực phẩm nguyên vẹn, 20% linh hoạt theo cuộc sống.</div>
+      <h3>Nguyên tắc eat clean cơ bản</h3>
+      <ul>
+        <li><strong>Ưu tiên:</strong> Rau củ, trái cây, thịt/cá tươi, trứng, đậu, ngũ cốc nguyên hạt</li>
+        <li><strong>Hạn chế:</strong> Thực phẩm đóng gói nhiều chất bảo quản, đường tinh luyện, dầu chiên</li>
+        <li><strong>Đọc nhãn:</strong> Thành phần càng đơn giản, càng ít từ lạ = càng tốt</li>
+        <li><strong>Nấu tại nhà:</strong> Kiểm soát được nguyên liệu và cách chế biến</li>
+      </ul>
+      <h3>Bắt đầu từ đâu khi chưa có thói quen?</h3>
+      <p>Đừng thay đổi toàn bộ cùng lúc. Bắt đầu bằng một thay đổi nhỏ mỗi tuần:</p>
+      <ul>
+        <li>Tuần 1: Thay cơm trắng bằng cơm gạo lứt 3 bữa/tuần</li>
+        <li>Tuần 2: Thêm rau xanh vào mỗi bữa chính</li>
+        <li>Tuần 3: Thay nước ngọt bằng nước lọc hoặc nước ép tươi</li>
+        <li>Tuần 4: Nấu bữa tối tại nhà ít nhất 4 ngày/tuần</li>
+      </ul>
+      <h3>Eat clean có cần tính calo không?</h3>
+      <p>Không nhất thiết — nhưng nếu bạn có mục tiêu cụ thể (giảm 5kg, tăng 3kg cơ), biết TDEE và theo dõi calo trong 2–4 tuần đầu sẽ giúp bạn "cảm" được lượng ăn phù hợp. Sau đó bạn thường không cần tính nữa.</p>
+      <div class="highlight">Tính TDEE của bạn để biết điểm xuất phát. Eatlytics đã làm sẵn tất cả phép tính — bạn chỉ cần ăn đúng.</div>
+    `,
+        },
+      ];
+
+      let currentCat = "all";
+
+      function renderPosts(cat) {
+        const filtered =
+          cat === "all" ? POSTS.slice(1) : POSTS.filter((p) => p.cat === cat);
+        const grid = document.getElementById("postsGrid");
+        if (!filtered.length) {
+          grid.innerHTML =
+            '<p style="color:var(--mut);padding:40px 0;grid-column:1/-1">Chưa có bài viết trong danh mục này.</p>';
+          return;
+        }
+        grid.innerHTML = filtered
+          .map(
+            (p) => `
+    <div class="post-card" onclick="openPost(${p.id})">
+      <div class="post-card__img"><img src="${p.img}" alt="${p.title}" loading="lazy"/></div>
+      <div class="post-card__body">
+        <div class="post-tag">${p.tag}</div>
+        <h3 class="post-title">${p.title}</h3>
+        <p class="post-excerpt">${p.excerpt}</p>
+        <div class="post-meta"><span>${p.read} · ${p.date}</span><span class="post-read">Đọc →</span></div>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      function filterPosts(cat, el) {
+        currentCat = cat;
+        document
+          .querySelectorAll(".cpill")
+          .forEach((p) => p.classList.remove("active"));
+        el.classList.add("active");
+        renderPosts(cat);
+      }
+
+      function openPost(id) {
+        const p = POSTS.find((x) => x.id === id);
+        if (!p) return;
+        document.getElementById("modalImg").src = p.img;
+        document.getElementById("modalImg").alt = p.title;
+        document.getElementById("modalTag").textContent = p.tag;
+        document.getElementById("modalTitle").textContent = p.title;
+        document.getElementById("modalMeta").textContent =
+          p.read + " đọc · " + p.date;
+        document.getElementById("modalContent").innerHTML = p.content;
+        document.getElementById("modalOverlay").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeModal() {
+        document.getElementById("modalOverlay").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      function closeModalBg(e) {
+        if (e.target === document.getElementById("modalOverlay")) closeModal();
+      }
+
+      function nlSubmit(e) {
+        e.preventDefault();
+        const name = document.getElementById("nlName").value.trim();
+        const email = document.getElementById("nlEmail").value.trim();
+        const goal = document.getElementById("nlGoal").value;
+        if (!name || !email) return;
+        const leads = JSON.parse(localStorage.getItem("eat_leads") || "[]");
+        leads.push({
+          name,
+          email,
+          goal,
+          source: "blog_newsletter",
+          ts: new Date().toISOString(),
+        });
+        localStorage.setItem("eat_leads", JSON.stringify(leads));
+        document.getElementById("nlWrap").style.display = "none";
+        document.getElementById("nlSuccess").classList.add("show");
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+
+      renderPosts("all");
+    </script>
+  </body>
+</html>

@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Eatlytics Admin — Analytics</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --sf: #fff;
+        --bd: #e8e3db;
+        --sage: #3d5934;
+        --sgl: #6b8f5e;
+        --sgp: #eef5eb;
+        --amb: #c87941;
+        --abp: #fdf0e6;
+        --brn: #2c2418;
+        --mut: #8c7b68;
+        --f: "DM Sans", sans-serif;
+        --m: "DM Mono", monospace;
+        --r: 12px;
+        --rs: 8px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        font-family: var(--f);
+        color: var(--brn);
+        font-size: 14px;
+        min-height: 100vh;
+      }
+      .shell {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sb {
+        width: 220px;
+        background: var(--brn);
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 24px 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .sb__logo {
+        font-size: 20px;
+        font-weight: 500;
+        color: #fff;
+        padding: 0 24px 24px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .sb__logo span {
+        color: #e8a86a;
+      }
+      .sb__nav {
+        padding: 16px 0;
+        flex: 1;
+      }
+      .ni {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 24px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+        cursor: pointer;
+        transition: all 0.2s;
+        border-left: 3px solid transparent;
+      }
+      .ni:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .ni.active {
+        color: #fff;
+        background: rgba(107, 143, 94, 0.2);
+        border-left-color: #6b8f5e;
+      }
+      .ni-ico {
+        font-size: 15px;
+        width: 20px;
+        text-align: center;
+      }
+      .sb__foot {
+        padding: 16px 24px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.25);
+        line-height: 1.5;
+      }
+      .main {
+        flex: 1;
+        padding: 32px;
+        overflow-x: hidden;
+        min-width: 0;
+      }
+      .mh {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .mh-title {
+        font-size: 22px;
+        font-weight: 500;
+      }
+      .mh-sub {
+        font-size: 13px;
+        color: var(--mut);
+        margin-top: 3px;
+      }
+      .mh-r {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .badge-live {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 20px;
+        background: #eaf3de;
+        color: #27500a;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .badge-live::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #639922;
+        display: block;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+      .btn {
+        padding: 9px 18px;
+        border-radius: 40px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        font-family: var(--f);
+      }
+      .btn-s {
+        background: var(--sage);
+        color: #fff;
+      }
+      .btn-s:hover {
+        background: var(--sgl);
+      }
+      .btn-o {
+        background: transparent;
+        border: 1px solid var(--bd);
+        color: var(--brn);
+      }
+      .btn-o:hover {
+        background: var(--bg);
+      }
+      /* LOADING STATE */
+      .loading-screen {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 16px;
+        padding: 80px;
+        width: 100%;
+      }
+      .spinner {
+        width: 32px;
+        height: 32px;
+        border: 2.5px solid var(--bd);
+        border-top-color: var(--sage);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loading-text {
+        font-size: 14px;
+        color: var(--mut);
+      }
+      /* EMPTY STATE */
+      .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--mut);
+      }
+      .empty-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+      }
+      .empty-title {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--brn);
+        margin-bottom: 8px;
+      }
+      .empty-desc {
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      code {
+        font-family: var(--m);
+        font-size: 11px;
+        background: var(--bg);
+        padding: 2px 6px;
+        border-radius: 4px;
+        color: var(--brn);
+      }
+      /* STATS */
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .sc {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        padding: 20px 22px;
+        position: relative;
+        overflow: hidden;
+      }
+      .sc-ico {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        font-size: 30px;
+        opacity: 0.1;
+      }
+      .sc-lbl {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 8px;
+      }
+      .sc-val {
+        font-size: 28px;
+        font-weight: 500;
+        line-height: 1;
+        margin-bottom: 5px;
+      }
+      .sc-sub {
+        font-size: 12px;
+        color: var(--mut);
+      }
+      .sc-trend {
+        font-size: 12px;
+        color: #3b6d11;
+      }
+      /* CHARTS */
+      .cr1 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .cr2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .cc {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        padding: 22px;
+      }
+      .cc-hd {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+      .cc-title {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .cc-sub {
+        font-size: 12px;
+        color: var(--mut);
+        margin-top: 2px;
+      }
+      .cw {
+        position: relative;
+      }
+      /* FUNNEL */
+      .funnel {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .fs {
+        border-radius: var(--rs);
+        padding: 11px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .fs-lbl {
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .fs-pct {
+        font-size: 11px;
+        opacity: 0.7;
+        margin-top: 2px;
+      }
+      .fs-val {
+        font-family: var(--m);
+        font-size: 13px;
+      }
+      /* INSIGHTS */
+      .ins {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+      }
+      .ic {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        padding: 20px;
+      }
+      .ic-tag {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--amb);
+        margin-bottom: 8px;
+        font-weight: 500;
+      }
+      .ic-title {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+      .ic-desc {
+        font-size: 12px;
+        color: var(--mut);
+        line-height: 1.6;
+      }
+      .ic-act {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--sage);
+        font-weight: 500;
+      }
+      /* TABLE */
+      .tc {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        overflow: hidden;
+        margin-bottom: 24px;
+      }
+      .tc-hd {
+        padding: 16px 22px;
+        border-bottom: 1px solid var(--bd);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tc-title {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .tw {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        font-size: 11px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--mut);
+        padding: 10px 22px;
+        text-align: left;
+        border-bottom: 1px solid var(--bd);
+        background: #fafaf7;
+        font-weight: 500;
+      }
+      td {
+        padding: 12px 22px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--bd);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: #fafaf7;
+      }
+      .gp {
+        font-size: 11px;
+        padding: 3px 9px;
+        border-radius: 20px;
+        font-weight: 500;
+      }
+      .gp-bulk {
+        background: var(--sgp);
+        color: var(--sage);
+      }
+      .gp-cut {
+        background: var(--abp);
+        color: var(--amb);
+      }
+      .gp-maintain {
+        background: #eef2f8;
+        color: #185fa5;
+      }
+      .gp-x {
+        background: #f1efe8;
+        color: #5f5e5a;
+      }
+      .exp-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+      .sec-lbl {
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 14px;
+      }
+      @media (max-width: 900px) {
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .cr1,
+        .cr2 {
+          grid-template-columns: 1fr;
+        }
+        .ins {
+          grid-template-columns: 1fr;
+        }
+        .sb {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sb">
+        <div class="sb__logo">
+          Eat<span>lytics</span>
+          <span
+            style="
+              font-size: 11px;
+              color: rgba(255, 255, 255, 0.3);
+              font-weight: 400;
+            "
+            >Admin</span
+          >
+        </div>
+        <nav class="sb__nav">
+          <div class="ni active"><span class="ni-ico">📊</span> Analytics</div>
+          <div class="ni" onclick="window.open('../index.html')">
+            <span class="ni-ico">🌐</span> Xem Website
+          </div>
+          <div class="ni" onclick="scrollTo(0, 9999)">
+            <span class="ni-ico">👥</span> Leads
+          </div>
+          <div class="ni" onclick="exportCSV()">
+            <span class="ni-ico">⬇</span> Export CSV
+          </div>
+        </nav>
+        <div class="sb__foot">
+          Project: eatlytics-14026<br />
+          Firebase Firestore<br />
+          © 2026 Eatlytics
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="mh">
+          <div>
+            <div class="mh-title">Analytics Dashboard</div>
+            <div class="mh-sub" id="lastUp">Đang kết nối Firebase...</div>
+          </div>
+          <div class="mh-r">
+            <span class="badge-live" id="liveBadge">Connecting...</span>
+            <button class="btn btn-o" onclick="exportCSV()">⬇ CSV</button>
+            <button class="btn btn-s" onclick="loadAll()">↻ Làm mới</button>
+          </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats">
+          <div class="sc">
+            <div class="sc-ico">👥</div>
+            <div class="sc-lbl">Tổng Leads</div>
+            <div class="sc-val" id="s1">—</div>
+            <div class="sc-sub" id="s1s">Chờ data...</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">⚡</div>
+            <div class="sc-lbl">TDEE Hôm Nay</div>
+            <div class="sc-val" id="s2">—</div>
+            <div class="sc-sub" id="s2s">Chờ data...</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">👁</div>
+            <div class="sc-lbl">Lượt Xem SP</div>
+            <div class="sc-val" id="s3">—</div>
+            <div class="sc-sub" id="s3s">Chờ data...</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">🛒</div>
+            <div class="sc-lbl">Thêm Giỏ Hàng</div>
+            <div class="sc-val" id="s4">—</div>
+            <div class="sc-sub" id="s4s">Chờ data...</div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW 1 -->
+        <div class="cr1">
+          <div class="cc">
+            <div class="cc-hd">
+              <div>
+                <div class="cc-title">Leads theo ngày (7 ngày)</div>
+                <div class="cc-sub">Từ Firestore collection: leads</div>
+              </div>
+            </div>
+            <div class="cw" style="height: 220px">
+              <canvas id="cLeads"></canvas>
+            </div>
+          </div>
+          <div class="cc">
+            <div class="cc-hd">
+              <div>
+                <div class="cc-title">Phân bổ mục tiêu</div>
+                <div class="cc-sub">Goal của leads</div>
+              </div>
+            </div>
+            <div class="cw" style="height: 180px">
+              <canvas id="cGoal"></canvas>
+            </div>
+            <div
+              id="gLegend"
+              style="
+                margin-top: 12px;
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+              "
+            ></div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW 2 -->
+        <div class="cr2">
+          <div class="cc">
+            <div class="cc-hd">
+              <div>
+                <div class="cc-title">Top sản phẩm xem nhiều nhất</div>
+                <div class="cc-sub">
+                  Từ events collection: type=product_view
+                </div>
+              </div>
+            </div>
+            <div class="cw" style="height: 200px">
+              <canvas id="cProd"></canvas>
+            </div>
+          </div>
+          <div class="cc">
+            <div class="cc-hd">
+              <div>
+                <div class="cc-title">Marketing Funnel</div>
+                <div class="cc-sub">Capture → Analysis → Customization</div>
+              </div>
+            </div>
+            <div class="funnel" id="funnelEl"></div>
+          </div>
+        </div>
+
+        <!-- INSIGHTS -->
+        <div class="sec-lbl">Strategy insights — yêu cầu 3 & 4</div>
+        <div class="ins" id="insEl">
+          <div class="cc" style="grid-column: 1/-1">
+            <div class="loading-screen">
+              <div class="spinner"></div>
+              <div class="loading-text">
+                Đang phân tích data từ Firestore...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXPORT -->
+        <div class="exp-row">
+          <button class="btn btn-o" onclick="exportCSV()">
+            ⬇ Xuất Leads CSV
+          </button>
+          <button class="btn btn-o" onclick="showStreakGuide()">
+            🔗 Streak Guide
+          </button>
+        </div>
+
+        <!-- LEADS TABLE -->
+        <div class="tc">
+          <div class="tc-hd">
+            <div class="tc-title">Danh sách Leads — Firestore realtime</div>
+            <span style="font-size: 12px; color: var(--mut)" id="lCount"
+              >Đang tải...</span
+            >
+          </div>
+          <div class="tw" id="tableWrap">
+            <div class="loading-screen">
+              <div class="spinner"></div>
+              <div class="loading-text">Kết nối Firestore...</div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const FB = {
+        apiKey: "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns",
+        authDomain: "eatlytics-14026.firebaseapp.com",
+        projectId: "eatlytics-14026",
+        storageBucket: "eatlytics-14026.firebasestorage.app",
+        messagingSenderId: "168055351880",
+        appId: "1:168055351880:web:a87ff75ffa97614557c67d",
+        measurementId: "G-X8REL1E62J",
+      };
+
+      let db, cL, cG, cP;
+      let allLeads = [],
+        allEvents = [];
+
+      firebase.initializeApp(FB);
+      db = firebase.firestore();
+
+      document.getElementById("liveBadge").textContent = "Live";
+      document.getElementById("liveBadge").style.background = "#EAF3DE";
+      document.getElementById("liveBadge").style.color = "#27500A";
+
+      async function loadAll() {
+        document.getElementById("lastUp").textContent =
+          "Đang tải từ Firestore...";
+        try {
+          const [lSnap, eSnap] = await Promise.all([
+            db
+              .collection("leads")
+              .orderBy("timestamp", "desc")
+              .limit(200)
+              .get(),
+            db
+              .collection("events")
+              .orderBy("timestamp", "desc")
+              .limit(2000)
+              .get(),
+          ]);
+          allLeads = lSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          allEvents = eSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          render();
+          document.getElementById("lastUp").textContent =
+            "Cập nhật lúc " +
+            new Date().toLocaleTimeString("vi-VN") +
+            " — " +
+            allLeads.length +
+            " leads, " +
+            allEvents.length +
+            " events";
+        } catch (err) {
+          document.getElementById("lastUp").textContent =
+            "⚠️ Lỗi: " + err.message;
+          console.error(err);
+        }
+      }
+
+      function tsToDate(ts) {
+        if (!ts) return null;
+        if (ts.toDate) return ts.toDate();
+        if (typeof ts === "string") return new Date(ts);
+        return new Date(ts);
+      }
+
+      function render() {
+        const today = new Date().toLocaleDateString("vi-VN");
+
+        /* stats */
+        const totalLeads = allLeads.length;
+        const tdeeToday = allEvents.filter(
+          (e) => e.type === "tdee_calc" && e.date === today,
+        ).length;
+        const prodViews = allEvents.filter(
+          (e) => e.type === "product_view",
+        ).length;
+        const addToCart = allEvents.filter(
+          (e) => e.type === "add_to_cart",
+        ).length;
+
+        document.getElementById("s1").textContent = totalLeads;
+        document.getElementById("s2").textContent = tdeeToday;
+        document.getElementById("s3").textContent = prodViews;
+        document.getElementById("s4").textContent = addToCart;
+
+        const tdeeTotal = allEvents.filter(
+          (e) => e.type === "tdee_calc",
+        ).length;
+        const pageViews = allEvents.filter(
+          (e) => e.type === "page_view",
+        ).length;
+        document.getElementById("s1s").textContent = "Tổng từ trước đến nay";
+        document.getElementById("s2s").textContent = "Tổng TDEE: " + tdeeTotal;
+        document.getElementById("s3s").textContent = "Page views: " + pageViews;
+        document.getElementById("s4s").textContent =
+          addToCart > 0
+            ? "CR: " +
+              ((addToCart / Math.max(prodViews, 1)) * 100).toFixed(1) +
+              "%"
+            : "Chưa có";
+
+        /* leads by day */
+        const now = new Date();
+        const dayLabels = [],
+          dayData = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(now);
+          d.setDate(d.getDate() - i);
+          const ds = d.toLocaleDateString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+          });
+          dayLabels.push(ds);
+          dayData.push(
+            allLeads.filter((l) => {
+              const ld = tsToDate(l.timestamp);
+              return (
+                ld &&
+                ld.toLocaleDateString("vi-VN", {
+                  day: "2-digit",
+                  month: "2-digit",
+                }) === ds
+              );
+            }).length,
+          );
+        }
+
+        const ctxL = document.getElementById("cLeads").getContext("2d");
+        if (cL) cL.destroy();
+        if (!totalLeads) {
+          document.getElementById("cLeads").parentElement.innerHTML =
+            emptyChart("Chưa có leads — hãy đẩy traffic vào web!");
+        } else {
+          cL = new Chart(ctxL, {
+            type: "bar",
+            data: {
+              labels: dayLabels,
+              datasets: [
+                {
+                  label: "Leads",
+                  data: dayData,
+                  backgroundColor: "#A8C49A",
+                  borderRadius: 6,
+                  borderSkipped: false,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+                y: {
+                  beginAtZero: true,
+                  ticks: { stepSize: 1, font: { size: 11 } },
+                  grid: { color: "#F0EBE3" },
+                },
+              },
+            },
+          });
+        }
+
+        /* goal donut */
+        const goals = { bulk: 0, cut: 0, maintain: 0 };
+        allLeads.forEach((l) => {
+          if (goals[l.goal] !== undefined) goals[l.goal]++;
+        });
+        const gL = ["Tăng cơ", "Giảm mỡ", "Duy trì"],
+          gD = [goals.bulk, goals.cut, goals.maintain],
+          gC = ["#3D5934", "#C87941", "#3B8BD4"];
+        const ctxG = document.getElementById("cGoal").getContext("2d");
+        if (cG) cG.destroy();
+        if (!totalLeads) {
+          document.getElementById("cGoal").parentElement.innerHTML =
+            emptyChart("Chưa có data");
+          document.getElementById("gLegend").innerHTML = "";
+        } else {
+          cG = new Chart(ctxG, {
+            type: "doughnut",
+            data: {
+              labels: gL,
+              datasets: [
+                {
+                  data: gD,
+                  backgroundColor: gC,
+                  borderWidth: 0,
+                  hoverOffset: 4,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              cutout: "68%",
+            },
+          });
+          const gt = gD.reduce((a, b) => a + b, 0) || 1;
+          document.getElementById("gLegend").innerHTML = gL
+            .map(
+              (l, i) =>
+                `<div style="display:flex;align-items:center;gap:8px;font-size:12px;"><span style="width:10px;height:10px;border-radius:50%;background:${gC[i]};flex-shrink:0;"></span><span style="flex:1;color:#5C4B35;">${l}</span><span style="font-family:var(--m);font-size:11px;">${gD[i]} (${Math.round((gD[i] / gt) * 100)}%)</span></div>`,
+            )
+            .join("");
+        }
+
+        /* top products */
+        const pvMap = {};
+        allEvents
+          .filter((e) => e.type === "product_view")
+          .forEach((e) => {
+            pvMap[e.productName] = (pvMap[e.productName] || 0) + 1;
+          });
+        const topProds = Object.entries(pvMap)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5);
+        const ctxP = document.getElementById("cProd").getContext("2d");
+        if (cP) cP.destroy();
+        if (!topProds.length) {
+          document.getElementById("cProd").parentElement.innerHTML = emptyChart(
+            "Chưa có lượt xem sản phẩm",
+          );
+        } else {
+          cP = new Chart(ctxP, {
+            type: "bar",
+            data: {
+              labels: topProds.map((p) =>
+                p[0].length > 16 ? p[0].slice(0, 16) + "…" : p[0],
+              ),
+              datasets: [
+                {
+                  data: topProds.map((p) => p[1]),
+                  backgroundColor: [
+                    "#3D5934",
+                    "#6B8F5E",
+                    "#A8C49A",
+                    "#C87941",
+                    "#E8A86A",
+                  ],
+                  borderRadius: 5,
+                  borderSkipped: false,
+                },
+              ],
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  ticks: { font: { size: 11 } },
+                  grid: { color: "#F0EBE3" },
+                },
+                y: { grid: { display: false }, ticks: { font: { size: 11 } } },
+              },
+            },
+          });
+        }
+
+        /* funnel */
+        const fData = [
+          { label: "Page View", val: pageViews, color: "#3D5934" },
+          { label: "TDEE tính", val: tdeeTotal, color: "#6B8F5E" },
+          { label: "Xem sản phẩm", val: prodViews, color: "#A8C49A" },
+          { label: "Lead đăng ký", val: totalLeads, color: "#C87941" },
+          { label: "Thêm giỏ hàng", val: addToCart, color: "#E8A86A" },
+        ];
+        const base = fData[0].val || 1;
+        document.getElementById("funnelEl").innerHTML = fData
+          .map((f, i) => {
+            const w = 100 - i * 10;
+            const pct = ((f.val / base) * 100).toFixed(1) + "%";
+            return `<div class="fs" style="background:${f.color}18;width:${w}%;"><div><div class="fs-lbl" style="color:${f.color};">${f.label}</div><div class="fs-pct" style="color:${f.color};">${pct}</div></div><div class="fs-val" style="color:${f.color};">${f.val.toLocaleString()}</div></div>`;
+          })
+          .join("");
+
+        /* insights */
+        const topGoal = goals.bulk >= goals.cut ? "tăng cơ" : "giảm mỡ";
+        const topGoalPct = totalLeads
+          ? Math.round((Math.max(goals.bulk, goals.cut) / totalLeads) * 100)
+          : 0;
+        const topProd = topProds[0]?.[0] || "—";
+        const crossSells = allEvents.filter(
+          (e) => e.type === "cross_sell_view",
+        ).length;
+
+        document.getElementById("insEl").innerHTML = !totalLeads
+          ? `
+    <div class="cc" style="grid-column:1/-1">
+      <div class="empty-state">
+        <div class="empty-icon">📊</div>
+        <div class="empty-title">Chưa có data để phân tích</div>
+        <div class="empty-desc">Hãy đẩy traffic vào website. Khi có người tương tác (tính TDEE, xem sản phẩm, đăng ký email), insights sẽ tự động xuất hiện tại đây dựa trên data thật.</div>
+      </div>
+    </div>`
+          : `
+    <div class="ic"><div class="ic-tag">Segment Analysis (Req.3)</div><div class="ic-title">${topGoalPct}% leads mục tiêu <em>${topGoal}</em></div><div class="ic-desc">Segment lớn nhất trong pipeline. Ưu tiên email campaign Streak và combo sản phẩm cho nhóm này. Re-activate bằng nội dung cá nhân hóa theo goal.</div><div class="ic-act">→ Tạo Streak stage cho nhóm ${topGoal}</div></div>
+    <div class="ic"><div class="ic-tag">E-commerce × Marketing (Req.4)</div><div class="ic-title">"${topProd}" — top viewed</div><div class="ic-desc">Sản phẩm view nhiều nhất là điểm giao nhau e-commerce và marketing strategy. Cross-sell đã hiện ${crossSells} lần. Tăng visibility trong email và hero section.</div><div class="ic-act">→ Đặt sản phẩm này vào email Streak</div></div>
+    <div class="ic"><div class="ic-tag">Funnel Gap</div><div class="ic-title">TDEE → Lead: ${tdeeTotal ? Math.round((totalLeads / tdeeTotal) * 100) + "%" : "—"} conversion</div><div class="ic-desc">Tỷ lệ từ tính TDEE đến đăng ký email. Nếu thấp, cần tối ưu CTA sau kết quả TDEE — hiện thực đơn ngay thay vì chỉ gợi ý link.</div><div class="ic-act">→ A/B test CTA sau TDEE result</div></div>
+  `;
+
+        /* table */
+        const gn = { bulk: "Tăng cơ", cut: "Giảm mỡ", maintain: "Duy trì" };
+        const gc = { bulk: "gp-bulk", cut: "gp-cut", maintain: "gp-maintain" };
+        document.getElementById("lCount").textContent = totalLeads + " leads";
+        document.getElementById("tableWrap").innerHTML = !totalLeads
+          ? `
+    <div class="empty-state">
+      <div class="empty-icon">👥</div>
+      <div class="empty-title">Chưa có leads</div>
+      <div class="empty-desc">Leads sẽ xuất hiện khi người dùng điền form trên website.<br/>Kiểm tra Firestore Console → collection <code>leads</code></div>
+    </div>`
+          : `
+    <table>
+      <thead><tr><th>Họ tên</th><th>Email</th><th>Mục tiêu</th><th>Nguồn</th><th>Thời gian</th></tr></thead>
+      <tbody>${allLeads
+        .slice(0, 50)
+        .map((l) => {
+          const d = tsToDate(l.timestamp);
+          return `<tr>
+          <td style="font-weight:500;">${l.name || "—"}</td>
+          <td style="font-family:var(--m);font-size:11px;color:var(--mut);">${mask(l.email)}</td>
+          <td><span class="gp ${gc[l.goal] || "gp-x"}">${gn[l.goal] || l.goal || "—"}</span></td>
+          <td style="color:var(--mut);">${l.source || "web"}</td>
+          <td style="color:var(--mut);font-size:11px;">${d ? d.toLocaleString("vi-VN") : "—"}</td>
+        </tr>`;
+        })
+        .join("")}</tbody>
+    </table>`;
+      }
+
+      function emptyChart(msg) {
+        return `<div style="height:180px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;text-align:center;">${msg}</div>`;
+      }
+      function mask(e) {
+        if (!e) return "—";
+        const [u, d] = e.split("@");
+        return u.slice(0, 3) + "***@" + (d || "?");
+      }
+
+      function exportCSV() {
+        if (!allLeads.length) {
+          alert("Chưa có leads để xuất.");
+          return;
+        }
+        const rows = [
+          ["Họ tên", "Email", "Mục tiêu", "Nguồn", "Thời gian"],
+          ...allLeads.map((l) => {
+            const d = tsToDate(l.timestamp);
+            return [
+              l.name || "",
+              l.email || "",
+              l.goal || "",
+              l.source || "",
+              d ? d.toLocaleString("vi-VN") : "",
+            ];
+          }),
+        ];
+        const csv = rows
+          .map((r) =>
+            r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(","),
+          )
+          .join("\n");
+        const a = document.createElement("a");
+        a.href = "data:text/csv;charset=utf-8,\ufeff" + encodeURIComponent(csv);
+        a.download =
+          "eatlytics-leads-" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.click();
+      }
+
+      function showStreakGuide() {
+        alert(
+          `STREAK CRM — HƯỚNG DẪN TÍCH HỢP\n\n1. Tạo Pipeline: "Eatlytics Leads"\n2. Stages: New Lead → TDEE Done → Viewed Product → Converted\n3. Mỗi khi có lead mới trong Firestore → Zapier → Streak tạo box tự động\n4. Hoặc: dùng Streak Web Form embed thay form hiện tại\n5. Re-activation: phân segment theo goal (bulk/cut/maintain) → gửi email riêng`,
+        );
+      }
+
+      /* realtime listener */
+      db.collection("leads")
+        .orderBy("timestamp", "desc")
+        .limit(1)
+        .onSnapshot(() => loadAll());
+
+      loadAll();
+    </script>
+  </body>
+</html>

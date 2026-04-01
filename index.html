@@ -1,0 +1,2508 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eatlytics — Ăn Sạch, Sống Đúng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f7f4ee;
+        --cream-dark: #ede8df;
+        --sage: #6b8f5e;
+        --sage-light: #a8c49a;
+        --sage-dark: #3d5934;
+        --amber: #c87941;
+        --amber-light: #e8a86a;
+        --brown: #2c2418;
+        --brown-mid: #5c4b35;
+        --muted: #8c7b68;
+        --white: #ffffff;
+        --font-display: "Cormorant Garamond", Georgia, serif;
+        --font-body: "DM Sans", sans-serif;
+        --font-mono: "DM Mono", monospace;
+        --nav-h: 72px;
+        --radius: 16px;
+        --radius-sm: 8px;
+        --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--cream);
+        color: var(--brown);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.65;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      ul {
+        list-style: none;
+      }
+      button {
+        font-family: var(--font-body);
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--cream);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--sage-light);
+        border-radius: 3px;
+      }
+      .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        height: var(--nav-h);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        background: rgba(247, 244, 238, 0.9);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid transparent;
+        transition: border-color var(--transition);
+      }
+      .nav.scrolled {
+        border-bottom-color: var(--cream-dark);
+      }
+      .nav__logo {
+        font-family: var(--font-display);
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: var(--sage-dark);
+      }
+      .nav__logo span {
+        color: var(--amber);
+      }
+      .nav__links {
+        display: flex;
+        gap: 28px;
+        align-items: center;
+      }
+      .nav__links a {
+        font-size: 14px;
+        color: var(--brown-mid);
+        position: relative;
+        transition: color var(--transition);
+      }
+      .nav__links a::after {
+        content: "";
+        position: absolute;
+        bottom: -2px;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: var(--sage);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform var(--transition);
+      }
+      .nav__links a:hover {
+        color: var(--sage-dark);
+      }
+      .nav__links a:hover::after {
+        transform: scaleX(1);
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 40px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all var(--transition);
+        cursor: pointer;
+      }
+      .btn--solid {
+        background: var(--sage-dark);
+        color: var(--white);
+      }
+      .btn--solid:hover {
+        background: var(--sage);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(61, 89, 52, 0.25);
+      }
+      .btn--outline {
+        border: 1.5px solid var(--sage);
+        color: var(--sage-dark);
+      }
+      .btn--outline:hover {
+        background: var(--sage);
+        color: var(--white);
+      }
+      .btn--amber {
+        background: var(--amber);
+        color: var(--white);
+      }
+      .btn--amber:hover {
+        background: #b86a35;
+        transform: translateY(-1px);
+      }
+      .btn--white {
+        background: var(--white);
+        color: var(--sage-dark);
+      }
+      .btn--white:hover {
+        background: var(--cream);
+      }
+      .btn--white-amber {
+        background: var(--white);
+        color: #8b4a1a;
+      }
+      .btn--white-amber:hover {
+        background: var(--cream);
+      }
+      .cart-btn {
+        background: var(--cream-dark);
+        border-radius: 40px;
+        padding: 10px 18px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--brown);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        transition: all var(--transition);
+        cursor: pointer;
+        border: none;
+      }
+      .cart-btn:hover {
+        background: var(--sage);
+        color: var(--white);
+      }
+      .cart-count {
+        background: var(--amber);
+        color: var(--white);
+        font-size: 10px;
+        font-weight: 500;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nav__hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        padding: 4px;
+      }
+      .nav__hamburger span {
+        width: 22px;
+        height: 1.5px;
+        background: var(--brown);
+        display: block;
+        transition: all var(--transition);
+      }
+      .hero {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        padding: calc(var(--nav-h) + 40px) 40px 60px;
+        gap: 60px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero__bg {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .hero__bg--1 {
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(107, 143, 94, 0.12) 0%,
+          transparent 70%
+        );
+        top: -100px;
+        right: -100px;
+      }
+      .hero__bg--2 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(200, 121, 65, 0.08) 0%,
+          transparent 70%
+        );
+        bottom: 0;
+        left: 100px;
+      }
+      .hero__eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 20px;
+      }
+      .hero__eyebrow::before {
+        content: "";
+        width: 28px;
+        height: 1px;
+        background: var(--sage);
+      }
+      .hero__title {
+        font-family: var(--font-display);
+        font-size: clamp(48px, 6vw, 80px);
+        font-weight: 500;
+        line-height: 1.05;
+        margin-bottom: 24px;
+      }
+      .hero__title em {
+        color: var(--sage-dark);
+        font-style: italic;
+      }
+      .hero__title .l2 {
+        color: var(--amber);
+      }
+      .hero__desc {
+        font-size: 17px;
+        color: var(--muted);
+        font-weight: 300;
+        line-height: 1.7;
+        max-width: 440px;
+        margin-bottom: 40px;
+      }
+      .hero__actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-bottom: 52px;
+      }
+      .hero__stats {
+        display: flex;
+        gap: 40px;
+        padding-top: 32px;
+        border-top: 1px solid var(--cream-dark);
+      }
+      .stat-num {
+        font-family: var(--font-display);
+        font-size: 34px;
+        font-weight: 600;
+        color: var(--sage-dark);
+        line-height: 1;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .hero__visual {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto auto;
+        gap: 14px;
+      }
+      .hcard {
+        border-radius: var(--radius);
+        overflow: hidden;
+        position: relative;
+        background: var(--cream-dark);
+      }
+      .hcard--lg {
+        grid-column: 1/2;
+        grid-row: 1/3;
+        height: 480px;
+      }
+      .hcard--s1 {
+        grid-column: 2/3;
+        grid-row: 1/2;
+        height: 228px;
+      }
+      .hcard--s2 {
+        grid-column: 2/3;
+        grid-row: 2/3;
+        height: 228px;
+      }
+      .hcard img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .hcard:hover img {
+        transform: scale(1.04);
+      }
+      .hcard__info {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        background: rgba(247, 244, 238, 0.92);
+        backdrop-filter: blur(8px);
+        border-radius: var(--radius-sm);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .hcard__name {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .hcard__cal {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--sage);
+      }
+      .ticker {
+        background: var(--sage-dark);
+        color: var(--white);
+        padding: 13px 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .ticker__inner {
+        display: inline-flex;
+        animation: ticker 28s linear infinite;
+      }
+      .ticker__item {
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0 32px;
+        display: inline-flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .ticker__item::after {
+        content: "✦";
+        font-size: 8px;
+        opacity: 0.5;
+      }
+      @keyframes ticker {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .section {
+        padding: 96px 40px;
+      }
+      .section--alt {
+        background: var(--cream-dark);
+      }
+      .sec-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--amber);
+        margin-bottom: 14px;
+      }
+      .sec-tag::before {
+        content: "";
+        width: 20px;
+        height: 1px;
+        background: var(--amber);
+      }
+      .sec-tag--c::before {
+        display: none;
+      }
+      .sec-title {
+        font-family: var(--font-display);
+        font-size: clamp(34px, 4vw, 52px);
+        font-weight: 500;
+        line-height: 1.1;
+        margin-bottom: 16px;
+      }
+      .sec-title em {
+        font-style: italic;
+        color: var(--sage-dark);
+      }
+      .sec-sub {
+        font-size: 16px;
+        color: var(--muted);
+        font-weight: 300;
+        line-height: 1.7;
+      }
+      .tdee-wrap {
+        background: var(--sage-dark);
+        color: var(--white);
+        border-radius: 24px;
+        margin: 0 40px;
+        padding: 64px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .tdee-wrap::before {
+        content: "";
+        position: absolute;
+        top: -80px;
+        right: -80px;
+        width: 340px;
+        height: 340px;
+        background: radial-gradient(
+          circle,
+          rgba(168, 196, 154, 0.2) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .tdee-ey {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--sage-light);
+        margin-bottom: 16px;
+      }
+      .tdee-title {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 3vw, 42px);
+        font-weight: 500;
+        line-height: 1.1;
+        margin-bottom: 16px;
+      }
+      .tdee-desc {
+        font-size: 15px;
+        color: rgba(255, 255, 255, 0.65);
+        line-height: 1.7;
+        margin-bottom: 24px;
+      }
+      .tdee-checks {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+      .tdee-check {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.75);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tdee-check::before {
+        content: "✓";
+        color: var(--sage-light);
+        font-weight: 600;
+      }
+      .tdee-form {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .tdee-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .tdee-iw {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .tdee-lbl {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.5);
+      }
+      .tdee-in,
+      .tdee-sel {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: var(--radius-sm);
+        padding: 10px 14px;
+        color: var(--white);
+        font-family: var(--font-body);
+        font-size: 15px;
+        outline: none;
+        transition: border-color var(--transition);
+        width: 100%;
+      }
+      .tdee-in::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+      }
+      .tdee-in:focus,
+      .tdee-sel:focus {
+        border-color: var(--sage-light);
+      }
+      .tdee-sel {
+        appearance: none;
+        cursor: pointer;
+      }
+      .tdee-sel option {
+        background: var(--sage-dark);
+      }
+      .tdee-res {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--radius);
+        padding: 24px;
+        display: none;
+        animation: fadeIn 0.4s ease;
+      }
+      .tdee-res.show {
+        display: block;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .tdee-main {
+        font-family: var(--font-display);
+        font-size: 44px;
+        font-weight: 600;
+        color: var(--white);
+        text-align: center;
+        margin: 4px 0 2px;
+      }
+      .tdee-unit {
+        text-align: center;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.5);
+        margin-bottom: 16px;
+      }
+      .tdee-rrow {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .tdee-rl {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+      }
+      .tdee-rv {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--sage-light);
+      }
+      .tdee-macros {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .tdee-mac {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-sm);
+        padding: 10px;
+        text-align: center;
+      }
+      .tdee-mac-v {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        color: var(--amber-light);
+      }
+      .tdee-mac-n {
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.4);
+        margin-top: 3px;
+      }
+      .categories {
+        padding: 80px 40px;
+      }
+      .cat-pills {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 40px;
+      }
+      .cat-pill {
+        padding: 8px 18px;
+        border-radius: 40px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1.5px solid var(--cream-dark);
+        background: var(--white);
+        color: var(--brown-mid);
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .cat-pill:hover,
+      .cat-pill.active {
+        background: var(--sage-dark);
+        color: var(--white);
+        border-color: var(--sage-dark);
+      }
+      .cat-vis {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 14px;
+      }
+      .cat-card {
+        border-radius: var(--radius);
+        padding: 24px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all var(--transition);
+        border: 1.5px solid var(--cream-dark);
+        background: var(--white);
+      }
+      .cat-card:hover {
+        border-color: var(--sage-light);
+        transform: translateY(-4px);
+        box-shadow: 0 14px 36px rgba(61, 89, 52, 0.1);
+      }
+      .cat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin: 0 auto 12px;
+        background: #eef5eb;
+        transition: transform var(--transition);
+      }
+      .cat-card:hover .cat-icon {
+        transform: scale(1.1);
+      }
+      .cat-name {
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 3px;
+      }
+      .cat-count {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .prod-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+      .prod-card {
+        background: var(--white);
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--cream-dark);
+        transition: all var(--transition);
+        cursor: pointer;
+      }
+      .prod-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 50px rgba(44, 36, 24, 0.1);
+        border-color: transparent;
+      }
+      .prod-img {
+        width: 100%;
+        aspect-ratio: 4/3;
+        overflow: hidden;
+        position: relative;
+        background: var(--cream-dark);
+      }
+      .prod-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+      }
+      .prod-card:hover .prod-img img {
+        transform: scale(1.06);
+      }
+      .pbadge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      .bg-bestseller {
+        background: var(--sage-dark);
+        color: var(--white);
+      }
+      .bg-hot {
+        background: var(--amber);
+        color: var(--white);
+      }
+      .bg-new {
+        background: #3b8bd4;
+        color: var(--white);
+      }
+      .bg-lowcal {
+        background: #1d9e75;
+        color: var(--white);
+      }
+      .bg-vegan {
+        background: #639922;
+        color: var(--white);
+      }
+      .bg-detox {
+        background: #7f77dd;
+        color: var(--white);
+      }
+      .bg-deal {
+        background: var(--amber);
+        color: var(--white);
+      }
+      .prod-body {
+        padding: 14px 16px 16px;
+      }
+      .prod-goal {
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 5px;
+      }
+      .prod-name {
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+      .prod-desc {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 10px;
+      }
+      .macro-row {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .mtag {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 2px 8px;
+        border-radius: 20px;
+        background: #eef5eb;
+        color: var(--sage-dark);
+      }
+      .prod-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .prod-cal {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--sage);
+        background: #eef5eb;
+        padding: 3px 9px;
+        border-radius: 20px;
+      }
+      .prod-price {
+        font-size: 16px;
+        font-weight: 500;
+      }
+      .prod-add {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--sage-dark);
+        color: var(--white);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all var(--transition);
+        cursor: pointer;
+        border: none;
+      }
+      .prod-add:hover {
+        background: var(--sage);
+        transform: scale(1.1);
+      }
+      .more {
+        text-align: center;
+        margin-top: 44px;
+      }
+      .goal-sec {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 520px;
+      }
+      .gp {
+        padding: 64px 52px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .gp--bulk {
+        background: var(--sage-dark);
+        color: var(--white);
+      }
+      .gp--cut {
+        background: var(--amber);
+        color: var(--white);
+      }
+      .gp-tag {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.65;
+        margin-bottom: 14px;
+      }
+      .gp-title {
+        font-family: var(--font-display);
+        font-size: clamp(32px, 3.5vw, 52px);
+        font-weight: 500;
+        line-height: 1.05;
+        margin-bottom: 16px;
+      }
+      .gp-desc {
+        font-size: 15px;
+        opacity: 0.75;
+        line-height: 1.7;
+        margin-bottom: 32px;
+      }
+      .gp-combos {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+      .gcombo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: var(--radius-sm);
+        padding: 12px 16px;
+      }
+      .gcombo-icon {
+        font-size: 20px;
+      }
+      .gcombo-name {
+        font-size: 14px;
+        font-weight: 500;
+        flex: 1;
+      }
+      .gcombo-cal {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        opacity: 0.65;
+      }
+      .why-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+      .why-card {
+        padding: 32px;
+        border-radius: var(--radius);
+        border: 1px solid var(--cream-dark);
+        background: var(--white);
+        transition: all var(--transition);
+      }
+      .why-card:hover {
+        border-color: var(--sage-light);
+        box-shadow: 0 12px 32px rgba(61, 89, 52, 0.08);
+      }
+      .why-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: #eef5eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 18px;
+      }
+      .why-title {
+        font-size: 17px;
+        font-weight: 500;
+        margin-bottom: 8px;
+      }
+      .why-desc {
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+      .blog-grid {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 20px;
+      }
+      .blog-card {
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--cream-dark);
+        background: var(--white);
+        transition: all var(--transition);
+        cursor: pointer;
+      }
+      .blog-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 40px rgba(44, 36, 24, 0.08);
+        border-color: transparent;
+      }
+      .blog-img {
+        overflow: hidden;
+      }
+      .blog-card--lg .blog-img {
+        height: 240px;
+      }
+      .blog-card--sm .blog-img {
+        height: 160px;
+      }
+      .blog-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .blog-body {
+        padding: 20px;
+      }
+      .blog-tag {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--sage);
+        margin-bottom: 8px;
+      }
+      .blog-title {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 500;
+        line-height: 1.25;
+        margin-bottom: 8px;
+      }
+      .blog-card--sm .blog-title {
+        font-size: 16px;
+      }
+      .blog-meta {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .test-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .test-card {
+        background: var(--white);
+        border-radius: var(--radius);
+        padding: 28px;
+        border: 1px solid var(--cream-dark);
+        transition: all var(--transition);
+      }
+      .test-card:hover {
+        border-color: var(--sage-light);
+      }
+      .test-stars {
+        color: var(--amber);
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+      .test-text {
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-style: italic;
+        line-height: 1.55;
+        margin-bottom: 18px;
+      }
+      .test-author {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .test-av {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--sage-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+      .test-name {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .test-goal {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .nl-wrap {
+        margin: 0 40px 80px;
+        background: var(--cream-dark);
+        border-radius: 24px;
+        padding: 64px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+      }
+      .nl-tag {
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--amber);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nl-tag::before {
+        content: "";
+        width: 20px;
+        height: 1px;
+        background: var(--amber);
+      }
+      .nl-title {
+        font-family: var(--font-display);
+        font-size: clamp(28px, 3vw, 40px);
+        font-weight: 500;
+        margin-bottom: 12px;
+      }
+      .nl-sub {
+        font-size: 15px;
+        color: var(--muted);
+        line-height: 1.65;
+        margin-bottom: 24px;
+      }
+      .nl-perks {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .nl-perk {
+        font-size: 14px;
+        color: var(--brown-mid);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .nl-perk::before {
+        content: "✓";
+        color: var(--sage);
+        font-weight: 600;
+        width: 16px;
+      }
+      .nl-box {
+        background: var(--white);
+        border-radius: var(--radius);
+        padding: 32px;
+        border: 1px solid var(--cream-dark);
+      }
+      .nl-box-title {
+        font-size: 16px;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      .nl-box-sub {
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 20px;
+      }
+      .streak-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .s-in {
+        padding: 12px 16px;
+        border: 1.5px solid var(--cream-dark);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-body);
+        font-size: 14px;
+        color: var(--brown);
+        outline: none;
+        transition: border-color var(--transition);
+      }
+      .s-in:focus {
+        border-color: var(--sage);
+      }
+      .s-in::placeholder {
+        color: var(--muted);
+      }
+      .s-sel {
+        padding: 12px 16px;
+        border: 1.5px solid var(--cream-dark);
+        border-radius: var(--radius-sm);
+        font-family: var(--font-body);
+        font-size: 14px;
+        color: var(--brown);
+        outline: none;
+        appearance: none;
+        background: var(--white);
+        cursor: pointer;
+        transition: border-color var(--transition);
+      }
+      .s-sel:focus {
+        border-color: var(--sage);
+      }
+      .s-note {
+        font-size: 11px;
+        color: var(--muted);
+        text-align: center;
+        margin-top: 4px;
+      }
+      .s-success {
+        display: none;
+        text-align: center;
+        padding: 20px;
+      }
+      .s-success.show {
+        display: block;
+      }
+      .s-sicon {
+        font-size: 40px;
+        margin-bottom: 10px;
+      }
+      .s-stitle {
+        font-size: 17px;
+        font-weight: 500;
+        margin-bottom: 6px;
+      }
+      .s-ssub {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .footer {
+        background: var(--brown);
+        color: rgba(255, 255, 255, 0.7);
+        padding: 60px 40px 32px;
+      }
+      .foot-top {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 48px;
+        margin-bottom: 48px;
+      }
+      .foot-logo {
+        font-family: var(--font-display);
+        font-size: 28px;
+        font-weight: 600;
+        color: var(--white);
+        margin-bottom: 14px;
+      }
+      .foot-logo span {
+        color: var(--amber-light);
+      }
+      .foot-tag {
+        font-size: 14px;
+        line-height: 1.65;
+        margin-bottom: 22px;
+      }
+      .foot-socials {
+        display: flex;
+        gap: 10px;
+      }
+      .foot-soc {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        transition: background var(--transition);
+        cursor: pointer;
+      }
+      .foot-soc:hover {
+        background: var(--sage);
+      }
+      .foot-col-title {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--white);
+        margin-bottom: 16px;
+      }
+      .foot-links {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .foot-links a {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.55);
+        transition: color var(--transition);
+      }
+      .foot-links a:hover {
+        color: var(--white);
+      }
+      .foot-bottom {
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .foot-copy {
+        font-size: 13px;
+      }
+      .mob-nav {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 200;
+        background: rgba(44, 36, 24, 0.5);
+      }
+      .mob-nav.open {
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-end;
+      }
+      .mob-panel {
+        background: var(--cream);
+        width: 280px;
+        height: 100%;
+        padding: 80px 32px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+      .mob-link {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--brown);
+        padding: 14px 0;
+        border-bottom: 1px solid var(--cream-dark);
+        display: block;
+      }
+      #toast {
+        position: fixed;
+        bottom: 28px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: var(--sage-dark);
+        color: #fff;
+        padding: 12px 24px;
+        border-radius: 40px;
+        font-size: 14px;
+        z-index: 9999;
+        transition:
+          transform 0.35s ease,
+          opacity 0.35s ease;
+        opacity: 0;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .fade-up {
+        opacity: 0;
+        transform: translateY(28px);
+        transition:
+          opacity 0.55s ease,
+          transform 0.55s ease;
+      }
+      .fade-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      @media (max-width: 1100px) {
+        .prod-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .cat-vis {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+      @media (max-width: 960px) {
+        .nav__links {
+          display: none;
+        }
+        .nav__hamburger {
+          display: flex;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: calc(var(--nav-h) + 24px);
+          text-align: center;
+        }
+        .hero__visual {
+          display: none;
+        }
+        .hero__desc {
+          margin: 0 auto 40px;
+        }
+        .hero__actions,
+        .hero__stats {
+          justify-content: center;
+        }
+        .hero__eyebrow {
+          justify-content: center;
+        }
+        .hero__eyebrow::before {
+          display: none;
+        }
+        .tdee-wrap {
+          grid-template-columns: 1fr;
+          margin: 0 20px;
+          padding: 40px;
+        }
+        .goal-sec {
+          grid-template-columns: 1fr;
+        }
+        .blog-grid {
+          grid-template-columns: 1fr;
+        }
+        .why-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .test-grid {
+          grid-template-columns: 1fr;
+        }
+        .foot-top {
+          grid-template-columns: 1fr 1fr;
+          gap: 32px;
+        }
+        .nl-wrap {
+          grid-template-columns: 1fr;
+          margin: 0 20px 60px;
+          padding: 40px 24px;
+        }
+        .prod-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .section {
+          padding: 64px 20px;
+        }
+        .categories {
+          padding: 60px 20px;
+        }
+        .cat-vis {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .why-grid {
+          grid-template-columns: 1fr;
+        }
+        .foot-top {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: calc(var(--nav-h) + 20px) 20px 40px;
+        }
+        .nav {
+          padding: 0 20px;
+        }
+        .prod-grid {
+          grid-template-columns: 1fr;
+        }
+        .tdee-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="toast"></div>
+    <nav class="nav" id="mainNav">
+      <a href="index.html" class="nav__logo">Eat<span>lytics</span></a>
+      <ul class="nav__links">
+        <li><a href="#tdee">Tính TDEE</a></li>
+        <li><a href="#categories">Thực Đơn</a></li>
+        <li><a href="#goal-bulk">Tăng Cân & Cơ</a></li>
+        <li><a href="#goal-cut">Giảm Mỡ</a></li>
+        <li><a href="#blog">Bài Viết</a></li>
+        <li><a href="#contact">Liên Hệ</a></li>
+      </ul>
+      <div style="display: flex; gap: 10px; align-items: center">
+        <button class="cart-btn" onclick="openCart()">
+          🛒 Giỏ hàng <span class="cart-count" id="cartCount">0</span>
+        </button>
+        <button
+          class="nav__hamburger"
+          id="hamburger"
+          onclick="toggleMobileNav()"
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+    <div class="mob-nav" id="mobileNav" onclick="closeMobileNav(event)">
+      <div class="mob-panel">
+        <a class="mob-link" href="#tdee" onclick="closeMobDirect()"
+          >Tính TDEE</a
+        >
+        <a class="mob-link" href="#categories" onclick="closeMobDirect()"
+          >Thực Đơn</a
+        >
+        <a class="mob-link" href="#goal-bulk" onclick="closeMobDirect()"
+          >Tăng Cân & Cơ</a
+        >
+        <a class="mob-link" href="#goal-cut" onclick="closeMobDirect()"
+          >Giảm Mỡ</a
+        >
+        <a class="mob-link" href="#blog" onclick="closeMobDirect()">Bài Viết</a>
+        <a class="mob-link" href="#contact" onclick="closeMobDirect()"
+          >Liên Hệ</a
+        >
+      </div>
+    </div>
+    <section class="hero">
+      <div class="hero__bg hero__bg--1"></div>
+      <div class="hero__bg hero__bg--2"></div>
+      <div class="fade-up">
+        <div class="hero__eyebrow">Eat Clean · Live Strong · Feel Great</div>
+        <h1 class="hero__title">
+          Ăn đúng calo.<br /><em>Sống đúng</em> mục tiêu.<br /><span class="l2"
+            >Mỗi ngày.</span
+          >
+        </h1>
+        <p class="hero__desc">
+          Eatlytics tính toán chính xác nhu cầu calo của bạn và gợi ý thực đơn
+          eat clean cá nhân hóa — dù bạn đang tăng cơ, giảm mỡ hay chỉ muốn ăn
+          sạch hơn.
+        </p>
+        <div class="hero__actions">
+          <a href="#tdee" class="btn btn--solid">⚡ Tính TDEE miễn phí</a
+          ><a href="#categories" class="btn btn--outline">Xem thực đơn →</a>
+        </div>
+        <div class="hero__stats">
+          <div>
+            <div class="stat-num">1,200+</div>
+            <div class="stat-label">Khách hàng tin dùng</div>
+          </div>
+          <div>
+            <div class="stat-num">80+</div>
+            <div class="stat-label">Món ăn clean</div>
+          </div>
+          <div>
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Tính calo chính xác</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero__visual fade-up">
+        <div class="hcard hcard--lg">
+          <img
+            src="https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg"
+            alt="Món chay protein"
+          />
+          <div class="hcard__info">
+            <span class="hcard__name">Món Chay Protein Cao</span
+            ><span class="hcard__cal">380 kcal</span>
+          </div>
+        </div>
+        <div class="hcard hcard--s1">
+          <img
+            src="https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg"
+            alt="Thịt bò khoai lang"
+          />
+          <div class="hcard__info">
+            <span class="hcard__name">Thịt Bò & Khoai Lang</span
+            ><span class="hcard__cal">620 kcal</span>
+          </div>
+        </div>
+        <div class="hcard hcard--s2">
+          <img
+            src="https://vfa.gov.vn/storage/upload/23153-nuoc-can-tay-2.jpg"
+            alt="Nước ép cần tây"
+          />
+          <div class="hcard__info">
+            <span class="hcard__name">Nước Ép Cần Tây</span
+            ><span class="hcard__cal">45 kcal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="ticker">
+      <div class="ticker__inner" id="ti">
+        <span class="ticker__item">Ăn Sạch</span
+        ><span class="ticker__item">Tính Calo Chính Xác</span
+        ><span class="ticker__item">Tăng Cơ Khoa Học</span
+        ><span class="ticker__item">Giảm Mỡ Hiệu Quả</span
+        ><span class="ticker__item">Nguyên Liệu Tươi Sạch</span
+        ><span class="ticker__item">Giao Trong Ngày</span
+        ><span class="ticker__item">Không Chất Bảo Quản</span
+        ><span class="ticker__item">Eat Clean · Live Strong</span
+        ><span class="ticker__item">Ăn Sạch</span
+        ><span class="ticker__item">Tính Calo Chính Xác</span
+        ><span class="ticker__item">Tăng Cơ Khoa Học</span
+        ><span class="ticker__item">Giảm Mỡ Hiệu Quả</span
+        ><span class="ticker__item">Nguyên Liệu Tươi Sạch</span
+        ><span class="ticker__item">Giao Trong Ngày</span
+        ><span class="ticker__item">Không Chất Bảo Quản</span
+        ><span class="ticker__item">Eat Clean · Live Strong</span>
+      </div>
+    </div>
+    <section id="tdee" style="padding: 80px 0">
+      <div class="tdee-wrap fade-up">
+        <div>
+          <div class="tdee-ey">Cá nhân hóa dinh dưỡng</div>
+          <h2 class="tdee-title">
+            Biết chính xác bạn cần bao nhiêu calo mỗi ngày
+          </h2>
+          <p class="tdee-desc">
+            Nhập thông số cơ thể, Eatlytics tính TDEE, BMR và phân bổ macro tối
+            ưu cho mục tiêu của bạn.
+          </p>
+          <div class="tdee-checks">
+            <span class="tdee-check">BMR & TDEE</span
+            ><span class="tdee-check">Protein / Carb / Fat</span
+            ><span class="tdee-check">Gợi ý combo ngay</span>
+          </div>
+        </div>
+        <form class="tdee-form" onsubmit="calcTDEE(event)">
+          <div class="tdee-row">
+            <div class="tdee-iw">
+              <label class="tdee-lbl">Giới tính</label
+              ><select class="tdee-sel" id="gender">
+                <option value="male">Nam</option>
+                <option value="female">Nữ</option>
+              </select>
+            </div>
+            <div class="tdee-iw">
+              <label class="tdee-lbl">Tuổi</label
+              ><input
+                type="number"
+                class="tdee-in"
+                id="age"
+                placeholder="25"
+                min="10"
+                max="100"
+              />
+            </div>
+          </div>
+          <div class="tdee-row">
+            <div class="tdee-iw">
+              <label class="tdee-lbl">Cân nặng (kg)</label
+              ><input
+                type="number"
+                class="tdee-in"
+                id="weight"
+                placeholder="65"
+                min="30"
+                max="200"
+              />
+            </div>
+            <div class="tdee-iw">
+              <label class="tdee-lbl">Chiều cao (cm)</label
+              ><input
+                type="number"
+                class="tdee-in"
+                id="height"
+                placeholder="170"
+                min="100"
+                max="250"
+              />
+            </div>
+          </div>
+          <div class="tdee-iw">
+            <label class="tdee-lbl">Mức độ hoạt động</label
+            ><select class="tdee-sel" id="activity">
+              <option value="1.2">Ít vận động (ngồi nhiều)</option>
+              <option value="1.375">Nhẹ (1–3 buổi/tuần)</option>
+              <option value="1.55" selected>Vừa (3–5 buổi/tuần)</option>
+              <option value="1.725">Nhiều (6–7 buổi/tuần)</option>
+              <option value="1.9">Rất nhiều (2 buổi/ngày)</option>
+            </select>
+          </div>
+          <div class="tdee-iw">
+            <label class="tdee-lbl">Mục tiêu</label
+            ><select class="tdee-sel" id="goal">
+              <option value="cut">Giảm mỡ (−500 kcal)</option>
+              <option value="maintain" selected>Duy trì cân nặng</option>
+              <option value="bulk">Tăng cân & cơ (+300 kcal)</option>
+            </select>
+          </div>
+          <button
+            type="submit"
+            class="btn btn--amber"
+            style="width: 100%; justify-content: center; padding: 14px"
+          >
+            ⚡ Tính ngay
+          </button>
+          <div class="tdee-res" id="tdeeResult">
+            <div class="tdee-main" id="tdeeVal">—</div>
+            <div class="tdee-unit">kcal / ngày (theo mục tiêu của bạn)</div>
+            <div class="tdee-rrow">
+              <span class="tdee-rl">BMR cơ bản</span
+              ><span class="tdee-rv" id="bmrVal">—</span>
+            </div>
+            <div class="tdee-rrow">
+              <span class="tdee-rl">TDEE duy trì</span
+              ><span class="tdee-rv" id="tdeeMaint">—</span>
+            </div>
+            <div class="tdee-macros">
+              <div class="tdee-mac">
+                <div class="tdee-mac-v" id="proteinVal">—</div>
+                <div class="tdee-mac-n">Protein (g)</div>
+              </div>
+              <div class="tdee-mac">
+                <div class="tdee-mac-v" id="carbVal">—</div>
+                <div class="tdee-mac-n">Carb (g)</div>
+              </div>
+              <div class="tdee-mac">
+                <div class="tdee-mac-v" id="fatVal">—</div>
+                <div class="tdee-mac-n">Fat (g)</div>
+              </div>
+            </div>
+            <a
+              id="tdeeLink"
+              href="#featured"
+              class="btn btn--white"
+              style="width: 100%; justify-content: center; margin-top: 14px"
+              >Xem combo phù hợp →</a
+            >
+          </div>
+        </form>
+      </div>
+    </section>
+    <section id="categories" class="categories">
+      <div class="fade-up" style="max-width: 640px; margin-bottom: 40px">
+        <div class="sec-tag">Danh Mục</div>
+        <h2 class="sec-title">Tìm đúng thứ <em>cơ thể cần</em></h2>
+      </div>
+      <div class="cat-pills fade-up" id="catPills">
+        <div class="cat-pill active" onclick="filterProd('all', this)">
+          🍽️ Tất Cả
+        </div>
+        <div class="cat-pill" onclick="filterProd('food', this)">
+          🥗 Thức Ăn
+        </div>
+        <div class="cat-pill" onclick="filterProd('drink', this)">
+          🥤 Đồ Uống
+        </div>
+        <div class="cat-pill" onclick="filterProd('combo', this)">
+          🍱 Combo Ngày
+        </div>
+        <div class="cat-pill" onclick="filterProd('protein', this)">
+          💪 Protein
+        </div>
+        <div class="cat-pill" onclick="filterProd('carb', this)">
+          🌾 Carb Sạch
+        </div>
+        <div class="cat-pill" onclick="filterProd('fat', this)">
+          🥑 Healthy Fat
+        </div>
+        <div class="cat-pill" onclick="filterProd('vitamin', this)">
+          🌿 Vitamin
+        </div>
+        <div class="cat-pill" onclick="filterProd('bulk', this)">
+          🏋️ Tăng Cơ
+        </div>
+        <div class="cat-pill" onclick="filterProd('cut', this)">🔥 Giảm Mỡ</div>
+      </div>
+      <div class="cat-vis fade-up">
+        <div class="cat-card" onclick="filterProd('food', null)">
+          <div class="cat-icon">🥗</div>
+          <div class="cat-name">Thức Ăn</div>
+          <div class="cat-count">4 món</div>
+        </div>
+        <div class="cat-card" onclick="filterProd('drink', null)">
+          <div class="cat-icon">🥤</div>
+          <div class="cat-name">Đồ Uống</div>
+          <div class="cat-count">2 loại</div>
+        </div>
+        <div class="cat-card" onclick="filterProd('protein', null)">
+          <div class="cat-icon">💪</div>
+          <div class="cat-name">Protein</div>
+          <div class="cat-count">5 món</div>
+        </div>
+        <div class="cat-card" onclick="filterProd('carb', null)">
+          <div class="cat-icon">🌾</div>
+          <div class="cat-name">Carb Sạch</div>
+          <div class="cat-count">2 món</div>
+        </div>
+        <div class="cat-card" onclick="filterProd('cut', null)">
+          <div class="cat-icon">🔥</div>
+          <div class="cat-name">Giảm Mỡ</div>
+          <div class="cat-count">3 món</div>
+        </div>
+      </div>
+    </section>
+    <section id="featured" class="section section--alt">
+      <div class="fade-up" style="max-width: 640px; margin-bottom: 56px">
+        <div class="sec-tag">Nổi Bật Hôm Nay</div>
+        <h2 class="sec-title">Được yêu thích <em>nhất tuần này</em></h2>
+      </div>
+      <div class="prod-grid fade-up" id="prodGrid"></div>
+      <div class="more">
+        <a
+          href="pages/products.html"
+          class="btn btn--outline"
+          style="font-size: 15px; padding: 13px 32px"
+          >Xem tất cả sản phẩm →</a
+        >
+      </div>
+    </section>
+    <section id="goal-bulk">
+      <div class="goal-sec">
+        <div class="gp gp--bulk">
+          <div class="gp-tag">Dành Cho Người Tập Tăng Cơ</div>
+          <h2 class="gp-title">Tăng cân.<br />Tăng cơ.<br />Đúng cách.</h2>
+          <p class="gp-desc">
+            Combo giàu protein, carb phức tạp và calo đủ để hỗ trợ quá trình xây
+            dựng cơ bắp mà không tích mỡ thừa.
+          </p>
+          <div class="gp-combos">
+            <div class="gcombo">
+              <span class="gcombo-icon">🥩</span
+              ><span class="gcombo-name">Thịt Bò & Khoai Lang Nướng</span
+              ><span class="gcombo-cal">620 kcal</span>
+            </div>
+            <div class="gcombo">
+              <span class="gcombo-icon">🥤</span
+              ><span class="gcombo-name">Sinh Tố Chuối Bơ Đậu Phộng</span
+              ><span class="gcombo-cal">420 kcal</span>
+            </div>
+            <div class="gcombo">
+              <span class="gcombo-icon">🍱</span
+              ><span class="gcombo-name">Gói Cả Ngày — Bulk 2,400 kcal</span
+              ><span class="gcombo-cal">2,400 kcal</span>
+            </div>
+          </div>
+          <a
+            href="pages/products.html?goal=bulk"
+            class="btn btn--white"
+            style="align-self: flex-start"
+            >Xem combo tăng cơ →</a
+          >
+        </div>
+        <div class="gp gp--cut" id="goal-cut">
+          <div class="gp-tag">Dành Cho Người Giảm Mỡ</div>
+          <h2 class="gp-title">Đốt mỡ.<br />Giữ cơ.<br />Không đói.</h2>
+          <p class="gp-desc">
+            Thực đơn calo thấp, giàu chất xơ, đủ protein để giữ cơ trong khi
+            giảm mỡ hiệu quả.
+          </p>
+          <div class="gp-combos">
+            <div class="gcombo">
+              <span class="gcombo-icon">🍗</span
+              ><span class="gcombo-name">Ức Gà Tươi Áp Chảo</span
+              ><span class="gcombo-cal">290 kcal</span>
+            </div>
+            <div class="gcombo">
+              <span class="gcombo-icon">🌿</span
+              ><span class="gcombo-name">Nước Ép Cần Tây Detox</span
+              ><span class="gcombo-cal">45 kcal</span>
+            </div>
+            <div class="gcombo">
+              <span class="gcombo-icon">🥦</span
+              ><span class="gcombo-name">Gói Cả Ngày — Cut 1,600 kcal</span
+              ><span class="gcombo-cal">1,600 kcal</span>
+            </div>
+          </div>
+          <a
+            href="pages/products.html?goal=cut"
+            class="btn btn--white-amber"
+            style="align-self: flex-start"
+            >Xem combo giảm mỡ →</a
+          >
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div
+        class="fade-up"
+        style="max-width: 640px; margin: 0 auto 56px; text-align: center"
+      >
+        <div class="sec-tag sec-tag--c">Tại Sao Chọn Chúng Tôi</div>
+        <h2 class="sec-title">Eat clean không cần <em>đoán mò calo</em></h2>
+        <p class="sec-sub">Chúng tôi làm mọi phép tính giúp bạn.</p>
+      </div>
+      <div class="why-grid fade-up">
+        <div class="why-card">
+          <div class="why-icon">🔬</div>
+          <div class="why-title">Tính Calo Khoa Học</div>
+          <div class="why-desc">
+            Mỗi món được phân tích dinh dưỡng đầy đủ: calo, protein, carb, fat,
+            chất xơ. Công thức Mifflin-St Jeor chuẩn y khoa.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🥬</div>
+          <div class="why-title">Nguyên Liệu Tươi Sạch</div>
+          <div class="why-desc">
+            100% nguyên liệu tươi, không chất bảo quản, không đường tinh luyện.
+            Nguồn gốc rõ ràng, kiểm định định kỳ.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">⚡</div>
+          <div class="why-title">Cá Nhân Hóa 100%</div>
+          <div class="why-desc">
+            Nhập chỉ số cơ thể, chúng tôi gợi ý thực đơn phù hợp với TDEE và mục
+            tiêu riêng của bạn.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🚀</div>
+          <div class="why-title">Giao Hàng Trong Ngày</div>
+          <div class="why-desc">
+            Đặt trước 10 giờ sáng, nhận cùng ngày tại TP.HCM. Đóng gói giữ lạnh,
+            đảm bảo tươi ngon.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🎯</div>
+          <div class="why-title">Combo Theo Mục Tiêu</div>
+          <div class="why-desc">
+            Tăng cơ, giảm mỡ hay maintain — chúng tôi có combo cho từng buổi và
+            cả ngày, đảm bảo đúng calo đích.
+          </div>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📊</div>
+          <div class="why-title">Theo Dõi Tiến Độ</div>
+          <div class="why-desc">
+            Nhận thực đơn hàng tuần cá nhân hóa theo mục tiêu qua email — tự
+            động từ hệ thống CRM Streak.
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="blog" class="section section--alt">
+      <div class="fade-up" style="max-width: 640px; margin-bottom: 56px">
+        <div class="sec-tag">Kiến Thức Eat Clean</div>
+        <h2 class="sec-title">Bài viết <em>mới nhất</em></h2>
+      </div>
+      <div class="blog-grid fade-up">
+        <div class="blog-card blog-card--lg">
+          <div class="blog-img">
+            <img
+              src="https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg"
+              alt="TDEE"
+            />
+          </div>
+          <div class="blog-body">
+            <div class="blog-tag">Dinh Dưỡng</div>
+            <h3 class="blog-title">
+              TDEE là gì và tại sao đây là con số quan trọng nhất trong hành
+              trình eat clean?
+            </h3>
+            <div class="blog-meta">8 phút đọc · 28/03/2026</div>
+          </div>
+        </div>
+        <div class="blog-card blog-card--sm">
+          <div class="blog-img">
+            <img
+              src="https://cdn.tgdd.vn/2020/12/content/3-800x500-6.jpg"
+              alt="Protein"
+            />
+          </div>
+          <div class="blog-body">
+            <div class="blog-tag">Tăng Cơ</div>
+            <h3 class="blog-title">Protein nạp bao nhiêu là đủ khi tập gym?</h3>
+            <div class="blog-meta">5 phút đọc · 25/03/2026</div>
+          </div>
+        </div>
+        <div class="blog-card blog-card--sm">
+          <div class="blog-img">
+            <img
+              src="https://vfa.gov.vn/storage/upload/23153-nuoc-can-tay-2.jpg"
+              alt="Giảm mỡ"
+            />
+          </div>
+          <div class="blog-body">
+            <div class="blog-tag">Giảm Mỡ</div>
+            <h3 class="blog-title">
+              Thực đơn giảm mỡ 7 ngày: no đủ, không nhàm chán
+            </h3>
+            <div class="blog-meta">6 phút đọc · 22/03/2026</div>
+          </div>
+        </div>
+      </div>
+      <div class="more" style="margin-top: 36px">
+        <a href="pages/blog.html" class="btn btn--outline"
+          >Xem tất cả bài viết →</a
+        >
+      </div>
+    </section>
+    <section class="section">
+      <div
+        class="fade-up"
+        style="max-width: 640px; margin: 0 auto 56px; text-align: center"
+      >
+        <div class="sec-tag sec-tag--c">Khách Hàng Nói Gì</div>
+        <h2 class="sec-title">Kết quả <em>thật</em>, từ người thật</h2>
+      </div>
+      <div class="test-grid fade-up">
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-text">
+            "Sau 3 tháng dùng combo tăng cơ của Eatlytics, mình tăng được 4kg
+            cơ. Ăn ngon, không cảm giác ăn kiêng chút nào."
+          </p>
+          <div class="test-author">
+            <div class="test-av">👨</div>
+            <div>
+              <div class="test-name">Nguyễn Minh Tuấn</div>
+              <div class="test-goal">Tăng cơ · 3 tháng</div>
+            </div>
+          </div>
+        </div>
+        <div class="test-card">
+          <div class="test-stars">★★★★★</div>
+          <p class="test-text">
+            "Trang TDEE cho kết quả chính xác, giảm được 5kg mỡ sau 2 tháng mà
+            không cảm thấy đói một lần nào."
+          </p>
+          <div class="test-author">
+            <div class="test-av">👩</div>
+            <div>
+              <div class="test-name">Trần Thị Linh</div>
+              <div class="test-goal">Giảm mỡ · 2 tháng</div>
+            </div>
+          </div>
+        </div>
+        <div class="test-card">
+          <div class="test-stars">★★★★☆</div>
+          <p class="test-text">
+            "Đồ ăn sạch, giao nhanh, không cần tự nấu mà vẫn đảm bảo dinh dưỡng.
+            Combo giảm mỡ ngon hơn tưởng rất nhiều."
+          </p>
+          <div class="test-author">
+            <div class="test-av">👨</div>
+            <div>
+              <div class="test-name">Lê Hoàng Khải</div>
+              <div class="test-goal">Giảm mỡ · 6 tuần</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="contact">
+      <div class="nl-wrap fade-up">
+        <div>
+          <div class="nl-tag">Nhận Thực Đơn Miễn Phí</div>
+          <h2 class="nl-title">
+            Thực đơn eat clean cá nhân hóa thẳng vào inbox
+          </h2>
+          <p class="nl-sub">
+            Đăng ký để nhận thực đơn hàng tuần phù hợp với mục tiêu, kèm bí
+            quyết dinh dưỡng và ưu đãi độc quyền.
+          </p>
+          <div class="nl-perks">
+            <div class="nl-perk">Thực đơn 7 ngày theo TDEE cá nhân</div>
+            <div class="nl-perk">Bí quyết dinh dưỡng từ chuyên gia</div>
+            <div class="nl-perk">Ưu đãi 10% cho đơn hàng đầu tiên</div>
+            <div class="nl-perk">Không spam — hủy bất cứ lúc nào</div>
+          </div>
+        </div>
+        <div class="nl-box">
+          <div id="formWrap">
+            <div class="nl-box-title">Đăng ký nhận thực đơn</div>
+            <div class="nl-box-sub">
+              Điền thông tin để chúng tôi cá nhân hóa nội dung phù hợp nhất
+            </div>
+            <!-- STREAK WEB FORM
+             Khi có Streak thật: xóa form này, thay bằng:
+             <iframe src="https://streak-form.com/f/YOUR_FORM_ID" width="100%" height="400" frameborder="0"></iframe>
+             Hoặc dùng Streak API key POST đến https://www.streak.com/api/v1/boxes
+        -->
+            <form class="streak-form" onsubmit="submitStreak(event)">
+              <input
+                type="text"
+                class="s-in"
+                id="sName"
+                placeholder="Họ và tên *"
+                required
+              />
+              <input
+                type="email"
+                class="s-in"
+                id="sEmail"
+                placeholder="Email của bạn *"
+                required
+              />
+              <input
+                type="tel"
+                class="s-in"
+                id="sPhone"
+                placeholder="Số điện thoại (không bắt buộc)"
+              />
+              <select class="s-sel" id="sGoal">
+                <option value="">-- Mục tiêu của bạn --</option>
+                <option value="bulk">Tăng cân & tăng cơ</option>
+                <option value="cut">Giảm mỡ</option>
+                <option value="maintain">Duy trì & ăn sạch</option>
+              </select>
+              <button
+                type="submit"
+                class="btn btn--solid"
+                style="width: 100%; justify-content: center; padding: 13px"
+              >
+                Đăng ký miễn phí →
+              </button>
+              <p class="s-note">🔒 Thông tin của bạn được bảo mật hoàn toàn</p>
+            </form>
+          </div>
+          <div class="s-success" id="sSuccess">
+            <div class="s-sicon">✅</div>
+            <div class="s-stitle">Đăng ký thành công!</div>
+            <div class="s-ssub">
+              Chúng tôi đã nhận thông tin. Bạn sẽ nhận thực đơn cá nhân hóa
+              trong vòng 24 giờ. Hãy kiểm tra hộp thư nhé!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer class="footer">
+      <div class="foot-top">
+        <div>
+          <div class="foot-logo">Eat<span>lytics</span></div>
+          <p class="foot-tag">
+            Ăn sạch, sống đúng mục tiêu. Chúng tôi tính calo — bạn tận hưởng kết
+            quả.
+          </p>
+          <div class="foot-socials">
+            <div class="foot-soc">📘</div>
+            <div class="foot-soc">📸</div>
+            <div class="foot-soc">▶️</div>
+            <div class="foot-soc">🎵</div>
+          </div>
+        </div>
+        <div>
+          <div class="foot-col-title">Thực Đơn</div>
+          <ul class="foot-links">
+            <li><a href="#">Thức Ăn</a></li>
+            <li><a href="#">Đồ Uống</a></li>
+            <li><a href="#">Combo Tăng Cơ</a></li>
+            <li><a href="#">Combo Giảm Mỡ</a></li>
+            <li><a href="#">Gói Cả Ngày</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="foot-col-title">Công Cụ</div>
+          <ul class="foot-links">
+            <li><a href="#tdee">Tính TDEE</a></li>
+            <li><a href="#blog">Bài Viết</a></li>
+            <li><a href="#">Kế Hoạch Dinh Dưỡng</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="foot-col-title">Hỗ Trợ</div>
+          <ul class="foot-links">
+            <li><a href="#">Về Chúng Tôi</a></li>
+            <li><a href="#contact">Liên Hệ</a></li>
+            <li><a href="#">Chính Sách Giao Hàng</a></li>
+            <li><a href="#">FAQ</a></li>
+          </ul>
+          <div
+            style="
+              margin-top: 20px;
+              font-size: 13px;
+              color: rgba(255, 255, 255, 0.4);
+            "
+          >
+            📍 TP. Hồ Chí Minh<br />📞 0909 123 456
+          </div>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span class="foot-copy">© 2026 Eatlytics. All rights reserved.</span
+        ><span style="font-size: 13px">Ăn Sạch · Sống Đúng · Mỗi Ngày ✦</span>
+      </div>
+    </footer>
+    <script>
+      const PRODS = [
+        {
+          id: 1,
+          name: "Món Chay Nhiều Protein",
+          desc: "Đậu hũ, quinoa, rau củ nướng, sốt tahini",
+          img: "https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg",
+          cat: "food",
+          goal: "maintain",
+          nt: "protein",
+          cal: 380,
+          p: 28,
+          c: 32,
+          f: 10,
+          price: "62.000đ",
+          badge: "Chay",
+          bt: "vegan",
+        },
+        {
+          id: 2,
+          name: "Thịt Bò & Khoai Lang Nướng",
+          desc: "Thịt bò áp chảo, khoai lang nướng, rau xanh",
+          img: "https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg",
+          cat: "food",
+          goal: "bulk",
+          nt: "protein",
+          cal: 620,
+          p: 42,
+          c: 48,
+          f: 16,
+          price: "89.000đ",
+          badge: "Best Seller",
+          bt: "bestseller",
+        },
+        {
+          id: 3,
+          name: "Ức Gà Tươi Áp Chảo",
+          desc: "Ức gà tươi áp chảo với gia vị thảo mộc",
+          img: "https://cdn.tgdd.vn/2020/12/content/3-800x500-6.jpg",
+          cat: "food",
+          goal: "cut",
+          nt: "protein",
+          cal: 290,
+          p: 45,
+          c: 4,
+          f: 8,
+          price: "58.000đ",
+          badge: "Low Cal",
+          bt: "lowcal",
+        },
+        {
+          id: 4,
+          name: "Cơm Gạo Lứt Hạt Sen",
+          desc: "Gạo lứt nấu hạt sen, carb phức tạp lành mạnh",
+          img: "https://cdn.tgdd.vn/2020/07/CookProduct/2-1200x676-1.jpg",
+          cat: "food",
+          goal: "maintain",
+          nt: "carb",
+          cal: 310,
+          p: 8,
+          c: 62,
+          f: 3,
+          price: "38.000đ",
+          badge: "",
+          bt: "",
+        },
+        {
+          id: 5,
+          name: "Sinh Tố Chuối Bơ Đậu Phộng",
+          desc: "Chuối, bơ, đậu phộng, sữa hạnh nhân",
+          img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfKnysw6uOmXx5w--2KXbNGDL0n_oN9GXQ_Q&s",
+          cat: "drink",
+          goal: "bulk",
+          nt: "fat",
+          cal: 420,
+          p: 12,
+          c: 38,
+          f: 24,
+          price: "45.000đ",
+          badge: "Hot",
+          bt: "hot",
+        },
+        {
+          id: 6,
+          name: "Nước Ép Cần Tây Detox",
+          desc: "Nước ép cần tây tươi, giải độc, giảm viêm",
+          img: "https://vfa.gov.vn/storage/upload/23153-nuoc-can-tay-2.jpg",
+          cat: "drink",
+          goal: "cut",
+          nt: "vitamin",
+          cal: 45,
+          p: 2,
+          c: 9,
+          f: 0,
+          price: "35.000đ",
+          badge: "Detox",
+          bt: "detox",
+        },
+        {
+          id: 7,
+          name: "Salad Quinoa Cá Ngừ",
+          desc: "Quinoa, cá ngừ nguyên chất, rau củ tươi",
+          img: "https://biteswithblair.com/wp-content/uploads/2023/05/high-protein-vegan-meal-prep-featured-image-1.jpg",
+          cat: "food",
+          goal: "cut",
+          nt: "protein",
+          cal: 360,
+          p: 32,
+          c: 30,
+          f: 10,
+          price: "72.000đ",
+          badge: "Mới",
+          bt: "new",
+        },
+        {
+          id: 8,
+          name: "Gói Ngày Tăng Cơ 2,400 kcal",
+          desc: "Combo 3 bữa đầy đủ macro cho ngày tập nặng",
+          img: "https://blog.hellofresh.com.au/wp-content/uploads/2017/04/HF170223_R10_W14_AUS_MAIN_low.jpg",
+          cat: "combo",
+          goal: "bulk",
+          nt: "protein",
+          cal: 2400,
+          p: 180,
+          c: 240,
+          f: 72,
+          price: "195.000đ",
+          badge: "Tiết Kiệm",
+          bt: "deal",
+        },
+      ];
+      let cart = [];
+      function glabel(g) {
+        return (
+          { cut: "Giảm Mỡ", bulk: "Tăng Cơ", maintain: "Duy Trì" }[g] || ""
+        );
+      }
+      function renderProds(filter) {
+        const grid = document.getElementById("prodGrid");
+        const items =
+          !filter || filter === "all"
+            ? PRODS
+            : PRODS.filter(
+                (p) => p.cat === filter || p.goal === filter || p.nt === filter,
+              );
+        if (!items.length) {
+          grid.innerHTML =
+            '<p style="color:var(--muted);text-align:center;grid-column:1/-1;padding:40px 0;">Không có sản phẩm nào trong danh mục này.</p>';
+          return;
+        }
+        grid.innerHTML = items
+          .map(
+            (p) =>
+              `<div class="prod-card"><div class="prod-img"><img src="${p.img}" alt="${p.name}" loading="lazy"/>${p.badge ? `<span class="pbadge bg-${p.bt}">${p.badge}</span>` : ""}</div><div class="prod-body"><div class="prod-goal">${glabel(p.goal)}</div><div class="prod-name">${p.name}</div><div class="prod-desc">${p.desc}</div><div class="macro-row"><span class="mtag">P:${p.p}g</span><span class="mtag">C:${p.c}g</span><span class="mtag">F:${p.f}g</span></div><div class="prod-foot"><span class="prod-cal">${p.cal.toLocaleString()} kcal</span><div style="display:flex;align-items:center;gap:8px;"><span class="prod-price">${p.price}</span><button class="prod-add" onclick="addCart(${p.id})">+</button></div></div></div></div>`,
+          )
+          .join("");
+      }
+      function filterProd(f, el) {
+        if (el) {
+          document
+            .querySelectorAll(".cat-pill")
+            .forEach((p) => p.classList.remove("active"));
+          el.classList.add("active");
+        }
+        renderProds(f);
+        document
+          .getElementById("featured")
+          .scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      function addCart(id) {
+        const p = PRODS.find((x) => x.id === id);
+        if (!p) return;
+        const ex = cart.find((x) => x.id === id);
+        if (ex) ex.qty++;
+        else cart.push({ ...p, qty: 1 });
+        document.getElementById("cartCount").textContent = cart.reduce(
+          (s, x) => s + x.qty,
+          0,
+        );
+        showToast('✓ Đã thêm "' + p.name + '"');
+      }
+      function openCart() {
+        const total = cart.reduce((s, x) => s + x.qty, 0);
+        if (!total) {
+          showToast("Giỏ hàng đang trống 🛒");
+          return;
+        }
+        alert(
+          "🛒 Giỏ hàng:\n\n" +
+            cart
+              .map((x) => "• " + x.name + " ×" + x.qty + " — " + x.price)
+              .join("\n") +
+            "\n\n(Tính năng thanh toán đang hoàn thiện)",
+        );
+      }
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.style.opacity = "1";
+        t.style.transform = "translateX(-50%) translateY(0)";
+        clearTimeout(t._t);
+        t._t = setTimeout(() => {
+          t.style.opacity = "0";
+          t.style.transform = "translateX(-50%) translateY(80px)";
+        }, 2500);
+      }
+      function calcTDEE(e) {
+        e.preventDefault();
+        const gender = document.getElementById("gender").value,
+          age = +document.getElementById("age").value,
+          weight = +document.getElementById("weight").value,
+          height = +document.getElementById("height").value,
+          act = +document.getElementById("activity").value,
+          goal = document.getElementById("goal").value;
+        if (!age || !weight || !height) {
+          showToast("Vui lòng điền đầy đủ thông tin");
+          return;
+        }
+        let bmr =
+          gender === "male"
+            ? 10 * weight + 6.25 * height - 5 * age + 5
+            : 10 * weight + 6.25 * height - 5 * age - 161;
+        const tdee = Math.round(bmr * act);
+        bmr = Math.round(bmr);
+        const target =
+          goal === "cut" ? tdee - 500 : goal === "bulk" ? tdee + 300 : tdee;
+        const protein = Math.round(weight * 2),
+          fat = Math.round((target * 0.25) / 9),
+          carb = Math.round((target - protein * 4 - fat * 9) / 4);
+        document.getElementById("bmrVal").textContent = bmr + " kcal";
+        document.getElementById("tdeeMaint").textContent = tdee + " kcal";
+        document.getElementById("tdeeVal").textContent =
+          target.toLocaleString();
+        document.getElementById("proteinVal").textContent = protein + "g";
+        document.getElementById("carbVal").textContent = carb + "g";
+        document.getElementById("fatVal").textContent = fat + "g";
+        const lk = document.getElementById("tdeeLink");
+        lk.href = goal === "cut" ? "#goal-cut" : "#goal-bulk";
+        lk.textContent =
+          goal === "cut"
+            ? "Xem combo giảm mỡ →"
+            : goal === "bulk"
+              ? "Xem combo tăng cơ →"
+              : "Xem thực đơn phù hợp →";
+        document.getElementById("tdeeResult").classList.add("show");
+        // Bắt đầu đẩy dữ liệu TDEE lên Firebase
+        try {
+          if (window.db && window.addDoc && window.collection) {
+            window.addDoc(window.collection(window.db, "tdee_history"), {
+              gender: gender,
+              age: age,
+              weight: weight,
+              height: height,
+              activity: act,
+              goal: goal,
+              tdee_result: target,
+              timestamp: new Date().toISOString(),
+            });
+            console.log("Đã lưu lịch sử TDEE lên Firebase!");
+          }
+        } catch (error) {
+          console.error("Lỗi khi lưu TDEE: ", error);
+        }
+      }
+      function submitStreak(e) {
+        e.preventDefault();
+        const name = document.getElementById("sName").value.trim(),
+          email = document.getElementById("sEmail").value.trim(),
+          phone = document.getElementById("sPhone").value.trim(),
+          goal = document.getElementById("sGoal").value;
+        if (!name || !email) {
+          showToast("Vui lòng điền đầy đủ họ tên và email");
+          return;
+        }
+        /* STREAK API INTEGRATION — uncomment khi có API key:
+  fetch('https://www.streak.com/api/v1/pipelines/YOUR_PIPELINE_KEY/boxes',{
+    method:'POST',headers:{'Authorization':'Basic '+btoa('YOUR_API_KEY:'),'Content-Type':'application/json'},
+    body:JSON.stringify({name:name,notes:'Email: '+email+' | Phone: '+phone+' | Goal: '+goal})
+  }); */
+        const leads = JSON.parse(
+          localStorage.getItem("eatlytics_leads") || "[]",
+        );
+        leads.push({ name, email, phone, goal, ts: new Date().toISOString() });
+        localStorage.setItem("eatlytics_leads", JSON.stringify(leads));
+        document.getElementById("formWrap").style.display = "none";
+        document.getElementById("sSuccess").classList.add("show");
+        showToast("✓ Đã đăng ký thành công, " + name + "!");
+      }
+      window.addEventListener("scroll", () =>
+        document
+          .getElementById("mainNav")
+          .classList.toggle("scrolled", window.scrollY > 20),
+      );
+      function toggleMobileNav() {
+        document.getElementById("mobileNav").classList.toggle("open");
+      }
+      function closeMobileNav(e) {
+        if (e.target === e.currentTarget)
+          document.getElementById("mobileNav").classList.remove("open");
+      }
+      function closeMobDirect() {
+        setTimeout(
+          () => document.getElementById("mobileNav").classList.remove("open"),
+          150,
+        );
+      }
+      function observeFade() {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en, i) => {
+              if (en.isIntersecting) {
+                setTimeout(() => en.target.classList.add("visible"), i * 70);
+                io.unobserve(en.target);
+              }
+            });
+          },
+          { threshold: 0.1 },
+        );
+        document
+          .querySelectorAll(".fade-up:not(.visible)")
+          .forEach((el) => io.observe(el));
+      }
+      renderProds("all");
+      observeFade();
+    </script>
+    <script type="module">
+      // Nhập thư viện từ Google
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+      } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+
+      // Mã cấu hình Firebase của dự án eatlytics
+      const firebaseConfig = {
+        apiKey: "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns",
+        authDomain: "eatlytics-14026.firebaseapp.com",
+        projectId: "eatlytics-14026",
+        storageBucket: "eatlytics-14026.firebasestorage.app",
+        messagingSenderId: "168055351880",
+        appId: "1:168055351880:web:a87ff75ffa97614557c67d",
+        measurementId: "G-X8REL1E62J",
+      };
+
+      // Khởi động Firebase
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+
+      // Xuất biến ra toàn cục để dùng cho việc gửi Form sau này
+      window.db = db;
+      window.collection = collection;
+      window.addDoc = addDoc;
+
+      console.log("Firebase đã kết nối thành công!");
+    </script>
+  </body>
+</html>
