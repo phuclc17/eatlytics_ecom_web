@@ -1,4 +1,9 @@
-// Nhập thư viện từ Google (Firebase Modular SDK v10)
+// ================================================================
+// eatlytics-tracker.js — Firebase tracker dùng chung cho mọi trang
+// Project: eatlytics-14026
+// Collections: analytics_events, khach_hang_leads, tdee_history
+// ================================================================
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
 import {
   getFirestore,
@@ -7,7 +12,6 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 
-// Mã cấu hình Firebase của dự án eatlytics
 const firebaseConfig = {
   apiKey: "AIzaSyAtKMOad0EJ9zx5bTCb4b1bWXJczL9I1ns",
   authDomain: "eatlytics-14026.firebaseapp.com",
@@ -18,52 +22,103 @@ const firebaseConfig = {
   measurementId: "G-X8REL1E62J",
 };
 
-// Khởi động Firebase
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// 1. Tạo Session ID: Giúp nhóm các hành động của cùng 1 người dùng trên web
 function getSessionId() {
   let sid = sessionStorage.getItem("eatlytics_sid");
   if (!sid) {
-    sid = "sess_" + Math.random().toString(36).substring(2, 10);
+    sid =
+      "sess_" +
+      Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 6);
     sessionStorage.setItem("eatlytics_sid", sid);
   }
   return sid;
 }
 
-// 2. Hàm lõi "fw" (FireWrite): Đẩy mọi luồng dữ liệu lên Firebase
+// Hàm lõi — ghi lên Firestore
 async function fw(collectionName, data) {
   try {
     const payload = {
       ...data,
       sessionId: getSessionId(),
       page_url: window.location.pathname,
-      user_agent: navigator.userAgent,
       timestamp: serverTimestamp(),
-      created_at_local: new Date().toLocaleString("vi-VN"), // Lưu giờ VN để dễ phân tích
+      created_at_local: new Date().toLocaleString("vi-VN"),
     };
-
     await addDoc(collection(db, collectionName), payload);
     console.log(
-      `[Analytics Tracker] Đã ghi nhận data vào bảng: ${collectionName}`,
+      `[Tracker] ✓ ${collectionName}:`,
+      data.event_type || data.type || "",
     );
   } catch (e) {
-    console.error("[Analytics Tracker] Lỗi không thể ghi dữ liệu:", e);
+    console.error("[Tracker] Lỗi:", e.message);
   }
 }
 
-// 3. Xuất các hàm và biến ra toàn cục (window) để các file HTML có thể gọi được
+// Expose toàn cục
 window.fw = fw;
 window.db = db;
 window.collection = collection;
 window.addDoc = addDoc;
+window.serverTimestamp = serverTimestamp;
 
-// 4. Tự động Tracking Hành vi Xem trang (Page View)
+// ── Auto: Page view ──────────────────────────────────────────────
 window.addEventListener("DOMContentLoaded", () => {
-  let pageName = window.location.pathname.split("/").pop() || "index.html";
-  fw("analytics_events", {
-    event_type: "page_view",
-    page_name: pageName,
-  });
+  const pageName = window.location.pathname.split("/").pop() || "index.html";
+  fw("analytics_events", { event_type: "page_view", page_name: pageName });
 });
+
+// ── Helper: Ghi lead (mọi trang dùng chung) ──────────────────────
+// Gọi: window.trackLead({ name, email, phone, goal, source })
+window.trackLead = (data) =>
+  fw("khach_hang_leads", {
+    name: data.name || "",
+    email: data.email || "",
+    phone: data.phone || "",
+    goal: data.goal || "unknown",
+    source: data.source || "web",
+  });
+
+// ── Helper: Ghi TDEE ─────────────────────────────────────────────
+// Gọi: window.trackTDEE({ goal, targetCal, bmr, tdee, weight, height, age, gender })
+window.trackTDEE = (data) => fw("tdee_history", data);
+
+// ── Helper: Ghi product event ────────────────────────────────────
+// Gọi: window.trackProduct("product_view" | "add_to_cart" | "product_click", { id, name, goal, cal, price })
+window.trackProduct = (eventType, data) =>
+  fw("analytics_events", {
+    event_type: eventType,
+    product_id: data.id || 0,
+    product_name: data.name || "",
+    goal: data.goal || "",
+    cal: data.cal || 0,
+    price: data.price || 0,
+  });
+
+// ── Auto: Intersection Observer cho product cards ─────────────────
+// Gọi setupProductObserver() sau khi render product cards
+// Card phải có attributes: data-pid, data-pname, data-pgoal, data-pcal
+window.setupProductObserver = function () {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting && !en.target._tracked) {
+          en.target._tracked = true;
+          const el = en.target;
+          window.trackProduct("product_view", {
+            id: parseInt(el.dataset.pid || "0"),
+            name: el.dataset.pname || "",
+            goal: el.dataset.pgoal || "",
+            cal: parseInt(el.dataset.pcal || "0"),
+          });
+          io.unobserve(el);
+        }
+      });
+    },
+    { threshold: 0.5 },
+  );
+  document.querySelectorAll("[data-pid]").forEach((el) => io.observe(el));
+};

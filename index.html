@@ -2393,23 +2393,17 @@
               ? "Xem combo tăng cơ →"
               : "Xem thực đơn phù hợp →";
         document.getElementById("tdeeResult").classList.add("show");
-        // Bắt đầu đẩy dữ liệu TDEE lên Firebase
-        try {
-          if (window.db && window.addDoc && window.collection) {
-            window.addDoc(window.collection(window.db, "tdee_history"), {
-              gender: gender,
-              age: age,
-              weight: weight,
-              height: height,
-              activity: act,
-              goal: goal,
-              tdee_result: target,
-              timestamp: new Date().toISOString(),
-            });
-            console.log("Đã lưu lịch sử TDEE lên Firebase!");
-          }
-        } catch (error) {
-          console.error("Lỗi khi lưu TDEE: ", error);
+        // Ghi TDEE lên Firebase
+        if (window.trackTDEE) {
+          window.trackTDEE({
+            gender,
+            age,
+            weight,
+            height,
+            activity: act,
+            goal,
+            tdee_result: target,
+          });
         }
       }
       function submitStreak(e) {
@@ -2422,16 +2416,16 @@
           showToast("Vui lòng điền đầy đủ họ tên và email");
           return;
         }
-        /* STREAK API INTEGRATION — uncomment khi có API key:
-  fetch('https://www.streak.com/api/v1/pipelines/YOUR_PIPELINE_KEY/boxes',{
-    method:'POST',headers:{'Authorization':'Basic '+btoa('YOUR_API_KEY:'),'Content-Type':'application/json'},
-    body:JSON.stringify({name:name,notes:'Email: '+email+' | Phone: '+phone+' | Goal: '+goal})
-  }); */
-        const leads = JSON.parse(
-          localStorage.getItem("eatlytics_leads") || "[]",
-        );
-        leads.push({ name, email, phone, goal, ts: new Date().toISOString() });
-        localStorage.setItem("eatlytics_leads", JSON.stringify(leads));
+        // Ghi lên Firebase Firestore
+        if (window.trackLead) {
+          window.trackLead({
+            name,
+            email,
+            phone,
+            goal,
+            source: "index_newsletter",
+          });
+        }
         document.getElementById("formWrap").style.display = "none";
         document.getElementById("sSuccess").classList.add("show");
         showToast("✓ Đã đăng ký thành công, " + name + "!");
@@ -2473,8 +2467,6 @@
       renderProds("all");
       observeFade();
     </script>
-   <scrip type="module" src="eatlytics-tracker.js"></script>
-    
-    
+    <script type="module" src="js/eatlytics-tracker.js"></script>
   </body>
 </html>

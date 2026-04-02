@@ -971,12 +971,10 @@
         localStorage.setItem("eat_" + col, JSON.stringify(local));
         if (!db) return;
         try {
-          await db
-            .collection(col)
-            .add({
-              ...payload,
-              timestamp: firebase.firestore.FieldValue.serverTimestamp(),
-            });
+          await db.collection(col).add({
+            ...payload,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+          });
         } catch (e) {}
       }
 
@@ -1187,7 +1185,8 @@
         grid.innerHTML = items
           .map(
             (p) => `
-    <div class="pc" onclick="viewProduct(${p.id})">
+    <div class="pc" onclick="viewProduct(${p.id})"
+         data-pid="${p.id}" data-pname="${p.name}" data-pgoal="${p.goal}" data-pcal="${p.cal}">
       <div class="pc-img">
         <img src="${p.img}" alt="${p.name}" loading="lazy"/>
         ${p.badge ? `<span class="pbadge bg-${p.bt}">${p.badge}</span>` : ""}
@@ -1212,17 +1211,10 @@
           )
           .join("");
 
-        /* Track product views */
-        items.forEach((p) =>
-          track("events", {
-            type: "product_view",
-            productId: p.id,
-            productName: p.name,
-            goal: p.goal,
-            cal: p.cal,
-            page: "products",
-          }),
-        );
+        /* Track product views qua IntersectionObserver (chỉ track khi thật sự nhìn thấy) */
+        if (window.setupProductObserver) {
+          window.setupProductObserver();
+        }
       }
 
       function setFilter(f, el) {
@@ -1270,11 +1262,15 @@
       function viewProduct(id) {
         const p = ALL_PRODS.find((x) => x.id === id);
         if (!p) return;
-        track("events", {
-          type: "product_click",
-          productId: p.id,
-          productName: p.name,
-        });
+        if (window.trackProduct) {
+          window.trackProduct("product_click", {
+            id: p.id,
+            name: p.name,
+            goal: p.goal,
+            cal: p.cal,
+            price: p.price,
+          });
+        }
       }
 
       /* ── CART ── */
@@ -1286,12 +1282,15 @@
         if (ex) ex.qty++;
         else cart.push({ ...p, qty: 1 });
         updateCartUI();
-        track("events", {
-          type: "add_to_cart",
-          productId: p.id,
-          productName: p.name,
-          price: p.price,
-        });
+        if (window.trackProduct) {
+          window.trackProduct("add_to_cart", {
+            id: p.id,
+            name: p.name,
+            goal: p.goal,
+            cal: p.cal,
+            price: p.price,
+          });
+        }
         showToast('✓ Đã thêm "' + p.name + '"');
       }
 
@@ -1390,7 +1389,7 @@
 
       /* ── INIT ── */
       render();
-      track("events", { type: "page_view", page: "products" });
     </script>
+    <script type="module" src="../js/eatlytics-tracker.js"></script>
   </body>
 </html>

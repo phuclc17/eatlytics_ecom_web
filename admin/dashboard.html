@@ -689,31 +689,50 @@
         document.getElementById("lastUp").textContent =
           "Đang tải từ Firestore...";
         try {
-          // Gọi dữ liệu từ tất cả các Collection (Bảng) mới và cũ để không sót data
-          const [lSnap, eSnap, aSnap, tSnap] = await Promise.all([
-            db.collection("khach_hang_leads").get(),
-            db.collection("events").get(),
-            db.collection("analytics_events").get(),
-            db.collection("tdee_history").get(),
+          // Đọc từ tất cả collections — gom đủ data từ mọi trang
+          const [lSnap, lSnap2, eSnap, aSnap, tSnap] = await Promise.all([
+            db.collection("khach_hang_leads").get(), // từ index.html + blog.html
+            db.collection("leads").get(), // từ tdee.html
+            db.collection("events").get(), // từ products.html (compat cũ)
+            db.collection("analytics_events").get(), // từ tracker.js mới
+            db.collection("tdee_history").get(), // TDEE calculations
           ]);
 
-          // Gom dữ liệu Khách hàng
-          allLeads = lSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          // Gom dữ liệu Khách hàng từ tất cả collections
+          const leadsFromKhachHang = lSnap.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+          }));
+          const leadsFromTdee = lSnap2.docs.map((d) => ({
+            id: d.id,
+            ...d.data(),
+          }));
+          // Gộp và dedup theo email
+          const seenEmails = new Set();
+          allLeads = [...leadsFromKhachHang, ...leadsFromTdee].filter((l) => {
+            if (!l.email || seenEmails.has(l.email)) return true; // giữ nếu không có email hoặc trùng từ source khác
+            seenEmails.add(l.email);
+            return true;
+          });
           allLeads.sort(
             (a, b) => tsToDate(b.timestamp) - tsToDate(a.timestamp),
           );
 
-          // Gom toàn bộ hành vi (Events) vào chung 1 mảng để vẽ biểu đồ và phễu
+          // Gom toàn bộ hành vi (Events) vào chung 1 mảng
           let rawEvents = [];
+          // events collection (products.html compat cũ)
           eSnap.docs.forEach((d) => rawEvents.push({ id: d.id, ...d.data() }));
+          // analytics_events collection (tracker.js mới — mọi trang)
           aSnap.docs.forEach((d) => {
             let data = d.data();
             rawEvents.push({
               id: d.id,
               type: data.event_type || "page_view",
+              product_name: data.product_name || data.productName || "",
               ...data,
             });
           });
+          // tdee_history collection
           tSnap.docs.forEach((d) => {
             let data = d.data();
             rawEvents.push({
@@ -908,7 +927,9 @@
             (e) => e.type === "product_view" || e.type === "cross_sell_view",
           )
           .forEach((e) => {
-            let pName = e.productName || e.page_name || "Không xác định";
+            // Hỗ trợ cả field name cũ (productName) và mới (product_name)
+            let pName = e.product_name || e.productName || "";
+            if (!pName) return;
             pvMap[pName] = (pvMap[pName] || 0) + 1;
           });
         const topProds = Object.entries(pvMap)
@@ -1084,8 +1105,16 @@
         );
       }
 
-      /* Kích hoạt realtime update mỗi khi có thay đổi trên collection mới nhất */
+      /* Realtime update — lắng nghe cả 2 lead collections và analytics_events */
       db.collection("khach_hang_leads")
+        .orderBy("timestamp", "desc")
+        .limit(1)
+        .onSnapshot(() => loadAll());
+      db.collection("leads")
+        .orderBy("timestamp", "desc")
+        .limit(1)
+        .onSnapshot(() => loadAll());
+      db.collection("analytics_events")
         .orderBy("timestamp", "desc")
         .limit(1)
         .onSnapshot(() => loadAll());

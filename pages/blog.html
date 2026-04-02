@@ -952,15 +952,10 @@ TDEE = BMR × Hệ số hoạt động</div>
         const email = document.getElementById("nlEmail").value.trim();
         const goal = document.getElementById("nlGoal").value;
         if (!name || !email) return;
-        const leads = JSON.parse(localStorage.getItem("eat_leads") || "[]");
-        leads.push({
-          name,
-          email,
-          goal,
-          source: "blog_newsletter",
-          ts: new Date().toISOString(),
-        });
-        localStorage.setItem("eat_leads", JSON.stringify(leads));
+        // Ghi lên Firebase qua tracker
+        if (window.trackLead) {
+          window.trackLead({ name, email, goal, source: "blog_newsletter" });
+        }
         document.getElementById("nlWrap").style.display = "none";
         document.getElementById("nlSuccess").classList.add("show");
       }
@@ -971,5 +966,6 @@ TDEE = BMR × Hệ số hoạt động</div>
 
       renderPosts("all");
     </script>
+    <script type="module" src="../js/eatlytics-tracker.js"></script>
   </body>
 </html>
