@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Eatlytics — Marketing Dashboard (Demo)</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --sf: #fff;
+        --bd: #e8e3db;
+        --sage: #3d5934;
+        --sgl: #6b8f5e;
+        --sgp: #eef5eb;
+        --amb: #c87941;
+        --abp: #fdf0e6;
+        --brn: #2c2418;
+        --mut: #8c7b68;
+        --f: "DM Sans", sans-serif;
+        --m: "DM Mono", monospace;
+        --r: 12px;
+        --rs: 8px;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        background: var(--bg);
+        font-family: var(--f);
+        color: var(--brn);
+        font-size: 14px;
+        min-height: 100vh;
+      }
+      .shell {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sb {
+        width: 220px;
+        background: var(--brn);
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 24px 0;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .sb__logo {
+        font-size: 20px;
+        font-weight: 600;
+        color: #fff;
+        padding: 0 24px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      .sb__logo span {
+        color: #e8a86a;
+      }
+      .sb__badge {
+        font-size: 10px;
+        background: #faeeda;
+        color: #854f0b;
+        padding: 2px 7px;
+        border-radius: 20px;
+        margin-left: 6px;
+        font-weight: 500;
+      }
+      .sb__nav {
+        padding: 16px 0;
+        flex: 1;
+      }
+      .ni {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 24px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.6);
+        cursor: pointer;
+        border-left: 3px solid transparent;
+        transition: all 0.2s;
+      }
+      .ni:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.06);
+      }
+      .ni.active {
+        color: #fff;
+        background: rgba(107, 143, 94, 0.2);
+        border-left-color: #6b8f5e;
+      }
+      .ni-ico {
+        font-size: 14px;
+        width: 18px;
+        text-align: center;
+      }
+      .sb__foot {
+        padding: 16px 24px;
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.22);
+        line-height: 1.6;
+      }
+      .main {
+        flex: 1;
+        padding: 28px 32px;
+        overflow-x: hidden;
+        min-width: 0;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .topbar h1 {
+        font-size: 20px;
+        font-weight: 600;
+      }
+      .topbar p {
+        font-size: 12px;
+        color: var(--mut);
+        margin-top: 2px;
+      }
+      .topbar-r {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .badge-demo {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 20px;
+        background: #faeeda;
+        color: #854f0b;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .badge-demo::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ba7517;
+        animation: blink 1.5s infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+      .btn {
+        padding: 8px 16px;
+        border-radius: 40px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        border: none;
+        font-family: var(--f);
+      }
+      .btn-s {
+        background: var(--sage);
+        color: #fff;
+      }
+      .btn-s:hover {
+        background: var(--sgl);
+      }
+      .btn-o {
+        background: transparent;
+        border: 1px solid var(--bd);
+        color: var(--brn);
+      }
+      .btn-o:hover {
+        background: var(--bg);
+      }
+
+      /* STREAK BANNER */
+      .sbanner {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: var(--r);
+        padding: 16px 20px;
+        margin-bottom: 20px;
+      }
+      .sbanner__hd {
+        font-size: 11px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 12px;
+        font-weight: 500;
+      }
+      .srow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .sit {
+        text-align: center;
+        padding: 8px 4px;
+        position: relative;
+      }
+      .sit:not(:last-child)::after {
+        content: "→";
+        position: absolute;
+        right: -8px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--bd);
+        font-size: 14px;
+      }
+      .sit-num {
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      .sit-pct {
+        font-size: 12px;
+        font-weight: 500;
+        margin-left: 3px;
+      }
+      .sit-lbl {
+        font-size: 11px;
+        color: var(--mut);
+        margin-top: 3px;
+      }
+      .c-blue {
+        color: #185fa5;
+      }
+      .c-green {
+        color: #3d5934;
+      }
+      .c-amb {
+        color: #c87941;
+      }
+      .c-red {
+        color: #a32d2d;
+      }
+
+      /* STATS */
+      .sec-lbl {
+        font-size: 11px;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 10px;
+        font-weight: 500;
+      }
+      .sg4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .sg3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .sc {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        padding: 16px 18px;
+        position: relative;
+        overflow: hidden;
+      }
+      .sc-ico {
+        position: absolute;
+        right: 14px;
+        top: 14px;
+        font-size: 24px;
+        opacity: 0.1;
+      }
+      .sc-lbl {
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mut);
+        margin-bottom: 5px;
+      }
+      .sc-val {
+        font-size: 26px;
+        font-weight: 600;
+        line-height: 1;
+        margin-bottom: 3px;
+      }
+      .sc-sub {
+        font-size: 11px;
+        color: var(--mut);
+      }
+      .sc-hi {
+        border-color: #a8c49a;
+        background: #fafef9;
+      }
+      .sc-amb {
+        border-color: #f5c4b3;
+      }
+
+      /* FUNNEL */
+      .fsec {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: var(--r);
+        padding: 22px;
+        margin-bottom: 20px;
+      }
+      .fsec-hd {
+        margin-bottom: 18px;
+      }
+      .fsec-title {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .fsec-sub {
+        font-size: 12px;
+        color: var(--mut);
+        margin-top: 2px;
+      }
+      .fwrap {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        align-items: start;
+      }
+      .fsteps {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .fstep {
+        border-radius: var(--rs);
+        padding: 11px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .fstep-l {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .fstep-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+      .fstep-name {
+        font-size: 13px;
+        font-weight: 500;
+      }
+      .fstep-desc {
+        font-size: 11px;
+        opacity: 0.55;
+        margin-top: 1px;
+      }
+      .fstep-r {
+        text-align: right;
+      }
+      .fstep-val {
+        font-size: 17px;
+        font-weight: 600;
+        font-family: var(--m);
+      }
+      .fstep-pct {
+        font-size: 11px;
+        margin-top: 1px;
+      }
+      .fstep-drop {
+        font-size: 10px;
+        color: #a32d2d;
+        margin-top: 1px;
+      }
+
+      /* CHARTS */
+      .cr2 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .cr3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .cc {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        padding: 18px;
+      }
+      .cc-t {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .cc-s {
+        font-size: 11px;
+        color: var(--mut);
+        margin-bottom: 14px;
+      }
+      .cw {
+        position: relative;
+      }
+      .glg {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-top: 12px;
+      }
+      .gli {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .gld {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* INSIGHTS */
+      .igrid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .ic {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        padding: 16px;
+      }
+      .ic-tag {
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--amb);
+        margin-bottom: 7px;
+        font-weight: 600;
+      }
+      .ic-title {
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+        line-height: 1.35;
+      }
+      .ic-desc {
+        font-size: 12px;
+        color: var(--mut);
+        line-height: 1.6;
+      }
+      .ic-act {
+        margin-top: 9px;
+        font-size: 11px;
+        color: var(--sage);
+        font-weight: 500;
+      }
+
+      /* TABLES */
+      .trow {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .tc {
+        background: var(--sf);
+        border-radius: var(--r);
+        border: 1px solid var(--bd);
+        overflow: hidden;
+      }
+      .tc-hd {
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--bd);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .tc-title {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .tc-cnt {
+        font-size: 11px;
+        color: var(--mut);
+      }
+      .tw {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th {
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--mut);
+        padding: 9px 16px;
+        text-align: left;
+        border-bottom: 1px solid var(--bd);
+        background: #fafaf7;
+        font-weight: 500;
+      }
+      td {
+        padding: 10px 16px;
+        font-size: 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tr:hover td {
+        background: #fafaf7;
+      }
+      .gp {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 20px;
+        font-weight: 500;
+      }
+      .gp-bulk {
+        background: var(--sgp);
+        color: var(--sage);
+      }
+      .gp-cut {
+        background: var(--abp);
+        color: var(--amb);
+      }
+      .gp-maintain {
+        background: #eef2f8;
+        color: #185fa5;
+      }
+      @media (max-width: 1100px) {
+        .sg4,
+        .sg3 {
+          grid-template-columns: 1fr 1fr;
+        }
+        .igrid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .cr2,
+        .cr3,
+        .trow {
+          grid-template-columns: 1fr;
+        }
+        .fwrap {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 800px) {
+        .sb {
+          display: none;
+        }
+        .srow {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sb">
+        <div class="sb__logo">
+          Eat<span>lytics</span><span class="sb__badge">Demo</span>
+        </div>
+        <nav class="sb__nav">
+          <div class="ni active">
+            <span class="ni-ico">📊</span> Marketing Dashboard
+          </div>
+          <div class="ni" onclick="window.open('../index.html')">
+            <span class="ni-ico">🌐</span> Xem Website
+          </div>
+          <div
+            class="ni"
+            onclick="
+              document
+                .getElementById('sec-leads')
+                .scrollIntoView({ behavior: 'smooth' })
+            "
+          >
+            <span class="ni-ico">👥</span> Leads
+          </div>
+          <div
+            class="ni"
+            onclick="
+              document
+                .getElementById('sec-orders')
+                .scrollIntoView({ behavior: 'smooth' })
+            "
+          >
+            <span class="ni-ico">📦</span> Đơn hàng
+          </div>
+          <div class="ni" onclick="exportCSV()">
+            <span class="ni-ico">⬇</span> Export CSV
+          </div>
+        </nav>
+        <div class="sb__foot">
+          Demo data<br />Streak campaign 2/4/2026<br />Eatlytics © 2026
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="topbar">
+          <div>
+            <h1>Marketing Analytics Dashboard</h1>
+            <p id="lastUp">Đang tạo dữ liệu...</p>
+          </div>
+          <div class="topbar-r">
+            <span class="badge-demo">Demo Data</span>
+            <button class="btn btn-o" onclick="exportCSV()">⬇ CSV</button>
+            <button class="btn btn-s" onclick="loadAll()">↻ Tái tạo</button>
+          </div>
+        </div>
+
+        <!-- STREAK REAL DATA -->
+        <div class="sbanner">
+          <div class="sbanner__hd">
+            📧 Chiến dịch Email Streak — Dữ liệu thực tế (2/4/2026)
+          </div>
+          <div class="srow">
+            <div class="sit">
+              <div class="sit-num">659</div>
+              <div class="sit-lbl">Đã gửi</div>
+            </div>
+            <div class="sit">
+              <div class="sit-num">
+                454<span class="sit-pct c-blue"> 69%</span>
+              </div>
+              <div class="sit-lbl">Đã xem</div>
+            </div>
+            <div class="sit">
+              <div class="sit-num">
+                28<span class="sit-pct c-green"> 4.4%</span>
+              </div>
+              <div class="sit-lbl">Đã nhấp</div>
+            </div>
+            <div class="sit">
+              <div class="sit-num">
+                3<span class="sit-pct c-amb"> 0.5%</span>
+              </div>
+              <div class="sit-lbl">Đã trả lời</div>
+            </div>
+            <div class="sit">
+              <div class="sit-num">
+                18<span class="sit-pct c-red"> 2.7%</span>
+              </div>
+              <div class="sit-lbl">Hủy đăng ký</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TRAFFIC -->
+        <div class="sec-lbl">🌐 Awareness — Traffic & Reach</div>
+        <div class="sg4">
+          <div class="sc">
+            <div class="sc-ico">👁</div>
+            <div class="sc-lbl">Page Views</div>
+            <div class="sc-val" id="v-pv">—</div>
+            <div class="sc-sub" id="v-pvs">—</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">👤</div>
+            <div class="sc-lbl">Sessions</div>
+            <div class="sc-val" id="v-sess">—</div>
+            <div class="sc-sub" id="v-sesss">—</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">⏱</div>
+            <div class="sc-lbl">Avg Time on Site</div>
+            <div class="sc-val" id="v-time">—</div>
+            <div class="sc-sub">phút / session</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">📧</div>
+            <div class="sc-lbl">Email CTR</div>
+            <div class="sc-val" style="color: #185fa5">4.4%</div>
+            <div class="sc-sub">28 / 659 người click</div>
+          </div>
+        </div>
+
+        <!-- ENGAGEMENT -->
+        <div class="sec-lbl">🔥 Interest & Engagement</div>
+        <div class="sg4">
+          <div class="sc">
+            <div class="sc-ico">⚡</div>
+            <div class="sc-lbl">TDEE Đã Tính</div>
+            <div class="sc-val" id="v-tdee">—</div>
+            <div class="sc-sub" id="v-tdees">—</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">👁</div>
+            <div class="sc-lbl">Lượt Xem SP</div>
+            <div class="sc-val" id="v-pview">—</div>
+            <div class="sc-sub" id="v-pviews">—</div>
+          </div>
+          <div class="sc">
+            <div class="sc-ico">📄</div>
+            <div class="sc-lbl">Trang Xem Nhiều</div>
+            <div class="sc-val" id="v-toppage" style="font-size: 16px">—</div>
+            <div class="sc-sub" id="v-toppages">—</div>
+          </div>
+          <div class="sc sc-hi">
+            <div class="sc-ico">👥</div>
+            <div class="sc-lbl">Leads Đăng Ký</div>
+            <div class="sc-val" id="v-leads" style="color: #3d5934">—</div>
+            <div class="sc-sub" id="v-leadss">—</div>
+          </div>
+        </div>
+
+        <!-- CONVERSION -->
+        <div class="sec-lbl">💰 Desire & Action — Conversion</div>
+        <div class="sg3">
+          <div class="sc sc-hi">
+            <div class="sc-ico">🛒</div>
+            <div class="sc-lbl">Thêm Giỏ Hàng</div>
+            <div class="sc-val" id="v-cart">—</div>
+            <div class="sc-sub" id="v-carts">—</div>
+          </div>
+          <div class="sc" style="border-color: #a8c49a; background: #fafef9">
+            <div class="sc-ico">📦</div>
+            <div class="sc-lbl">Đơn Hàng Đặt</div>
+            <div class="sc-val" id="v-orders" style="color: #3d5934">—</div>
+            <div class="sc-sub" id="v-orderss">—</div>
+          </div>
+          <div class="sc sc-amb">
+            <div class="sc-ico">💵</div>
+            <div class="sc-lbl">Doanh Thu (Demo)</div>
+            <div
+              class="sc-val"
+              id="v-rev"
+              style="color: #c87941; font-size: 20px"
+            >
+              —
+            </div>
+            <div class="sc-sub" id="v-revs">—</div>
+          </div>
+        </div>
+
+        <!-- FUNNEL -->
+        <div class="fsec">
+          <div class="fsec-hd">
+            <div class="fsec-title">
+              🎯 Marketing Funnel — Capture → Analysis → Customization
+            </div>
+            <div class="fsec-sub">
+              Hành trình từ email Streak → đơn hàng · phù hợp với framework AIDA
+              & SOSTAC
+            </div>
+          </div>
+          <div class="fwrap">
+            <div class="fsteps" id="funnelSteps"></div>
+            <div>
+              <div style="height: 260px"><canvas id="cFunnel"></canvas></div>
+              <div
+                style="
+                  margin-top: 14px;
+                  padding: 12px 14px;
+                  background: var(--bg);
+                  border-radius: var(--rs);
+                "
+              >
+                <div
+                  style="
+                    font-size: 10px;
+                    font-weight: 600;
+                    color: var(--mut);
+                    margin-bottom: 8px;
+                    letter-spacing: 0.06em;
+                    text-transform: uppercase;
+                  "
+                >
+                  Key Conversion Rates
+                </div>
+                <div
+                  id="convRates"
+                  style="display: flex; flex-direction: column; gap: 5px"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW 1 -->
+        <div class="cr2">
+          <div class="cc">
+            <div class="cc-t">Leads đăng ký theo ngày (14 ngày)</div>
+            <div class="cc-s">Spike ngay sau khi gửi email campaign 2/4</div>
+            <div class="cw" style="height: 190px">
+              <canvas id="cLeads"></canvas>
+            </div>
+          </div>
+          <div class="cc">
+            <div class="cc-t">Phân bổ mục tiêu (goal)</div>
+            <div class="cc-s">Leads theo nhu cầu sức khoẻ</div>
+            <div class="cw" style="height: 150px">
+              <canvas id="cGoal"></canvas>
+            </div>
+            <div class="glg" id="goalLegend"></div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW 2 -->
+        <div class="cr3">
+          <div class="cc">
+            <div class="cc-t">Top sản phẩm xem nhiều nhất</div>
+            <div class="cc-s">Từ product_view events</div>
+            <div class="cw" style="height: 175px">
+              <canvas id="cProd"></canvas>
+            </div>
+          </div>
+          <div class="cc">
+            <div class="cc-t">Nguồn traffic</div>
+            <div class="cc-s">Streak email vs organic</div>
+            <div class="cw" style="height: 175px">
+              <canvas id="cSrc"></canvas>
+            </div>
+          </div>
+          <div class="cc">
+            <div class="cc-t">Trang xem nhiều nhất</div>
+            <div class="cc-s">Page views phân theo URL</div>
+            <div class="cw" style="height: 175px">
+              <canvas id="cPage"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- INSIGHTS -->
+        <div class="sec-lbl">
+          💡 Strategy Insights — Phân tích & Re-activation (Req.3 & 4)
+        </div>
+        <div class="igrid" id="insGrid"></div>
+
+        <!-- TABLES -->
+        <div class="trow">
+          <div class="tc" id="sec-leads">
+            <div class="tc-hd">
+              <div class="tc-title">👥 Leads gần đây</div>
+              <span class="tc-cnt" id="lCnt">—</span>
+            </div>
+            <div class="tw" id="leadsT"></div>
+          </div>
+          <div class="tc" id="sec-orders">
+            <div class="tc-hd">
+              <div class="tc-title">📦 Đơn hàng</div>
+              <span class="tc-cnt" id="oCnt">—</span>
+            </div>
+            <div class="tw" id="ordersT"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      /* ================================================================
+   FAKE DATA ENGINE — Eatlytics Marketing Dashboard Demo
+   Streak thực tế: 659 gửi → 454 xem (69%) → 28 click (4.4%)
+   Tỷ lệ benchmark health food VN:
+     Email click → Session: 1.0 (mỗi click = 1 session)
+     Session → TDEE: 55-65%
+     Session → Product view: 200-260% (xem nhiều SP/session)
+     Product view → Add to cart: 13-17%
+     Add to cart → Order: 32-42%
+     Session → Lead: 36-44%
+================================================================ */
+
+      const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+      const rndF = (a, b) => +(Math.random() * (b - a) + a).toFixed(1);
+      const daysAgo = (d) => {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - d);
+        return dt;
+      };
+      const randTs = (a, b) =>
+        new Date(a.getTime() + Math.random() * (b.getTime() - a.getTime()));
+      const fmtVN = (n) => n.toLocaleString("vi-VN") + "đ";
+      const fmtK = (n) =>
+        n >= 1e6
+          ? (n / 1e6).toFixed(1) + "M"
+          : n >= 1e3
+            ? (n / 1e3).toFixed(0) + "K"
+            : "" + n;
+
+      const STREAK = {
+        sent: 659,
+        viewed: 454,
+        clicked: 28,
+        replied: 3,
+        unsub: 18,
+      };
+      const PRODS = [
+        {
+          id: 1,
+          name: "Ức Gà Áp Chảo",
+          goal: "cut",
+          cal: 290,
+          price: 58000,
+          w: 3.5,
+        },
+        {
+          id: 2,
+          name: "Salad Quinoa Cá Ngừ",
+          goal: "cut",
+          cal: 360,
+          price: 72000,
+          w: 2.8,
+        },
+        {
+          id: 3,
+          name: "Nước Ép Cần Tây",
+          goal: "cut",
+          cal: 45,
+          price: 35000,
+          w: 2.2,
+        },
+        {
+          id: 4,
+          name: "Thịt Bò & Khoai Lang",
+          goal: "bulk",
+          cal: 620,
+          price: 89000,
+          w: 2.0,
+        },
+        {
+          id: 5,
+          name: "Món Chay Protein",
+          goal: "maintain",
+          cal: 380,
+          price: 62000,
+          w: 1.5,
+        },
+        {
+          id: 6,
+          name: "Sinh Tố Chuối Bơ",
+          goal: "bulk",
+          cal: 420,
+          price: 45000,
+          w: 1.8,
+        },
+        {
+          id: 7,
+          name: "Cơm Gạo Lứt",
+          goal: "maintain",
+          cal: 310,
+          price: 38000,
+          w: 1.2,
+        },
+        {
+          id: 8,
+          name: "Gói Ngày Tăng Cơ",
+          goal: "bulk",
+          cal: 2400,
+          price: 195000,
+          w: 0.8,
+        },
+      ];
+      const GOALS = ["cut", "cut", "cut", "bulk", "bulk", "maintain"];
+      const SOURCES = [
+        "streak_email",
+        "streak_email",
+        "streak_email",
+        "streak_email",
+        "organic_search",
+        "direct",
+      ];
+      const PAGES = ["products.html", "tdee.html", "index.html", "blog.html"];
+      const PAGE_W = [0.4, 0.28, 0.2, 0.12];
+      const FIRST = [
+        "Minh",
+        "Thành",
+        "Linh",
+        "Hương",
+        "Tuấn",
+        "Khoa",
+        "Ngọc",
+        "Phương",
+        "Hải",
+        "Bảo",
+        "Thu",
+        "Lan",
+        "Nam",
+        "Huy",
+        "Trang",
+        "Duy",
+        "Mai",
+        "Anh",
+        "Việt",
+        "Nhân",
+        "Khải",
+        "Thảo",
+        "Vy",
+        "Đức",
+        "Quân",
+      ];
+      const LAST = [
+        "Nguyễn",
+        "Trần",
+        "Lê",
+        "Phạm",
+        "Võ",
+        "Đặng",
+        "Bùi",
+        "Đỗ",
+        "Hoàng",
+        "Huỳnh",
+        "Phan",
+        "Vũ",
+        "Đinh",
+        "Hà",
+        "Cao",
+      ];
+
+      function pickW(arr) {
+        const t = arr.reduce((s, x) => s + (x.w || 1), 0);
+        let r = Math.random() * t;
+        for (const x of arr) {
+          r -= x.w || 1;
+          if (r <= 0) return x;
+        }
+        return arr[arr.length - 1];
+      }
+      function pickA(arr) {
+        return arr[rnd(0, arr.length - 1)];
+      }
+      function genName() {
+        return pickA(LAST) + " " + pickA(FIRST);
+      }
+      function genEmail(name) {
+        const c = name
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/\u0111/g, "d")
+          .replace(/\s+/g, ".");
+        return (
+          c +
+          rnd(10, 99) +
+          pickA(["@gmail.com", "@st.ueh.edu.vn", "@yahoo.com", "@outlook.com"])
+        );
+      }
+
+      let D = {};
+      let charts = {};
+
+      function generate() {
+        // Funnel counts — deterministic from Streak data + realistic rates
+        const SESSIONS = rnd(34, 42);
+        const PV = Math.round(SESSIONS * rndF(2.8, 3.4));
+        const TDEE = Math.round(SESSIONS * rndF(0.52, 0.63));
+        const PROD_VIEWS = Math.round(SESSIONS * rndF(1.9, 2.7));
+        const CART = Math.round(PROD_VIEWS * rndF(0.13, 0.17));
+        const ORDERS = Math.max(1, Math.round(CART * rndF(0.32, 0.42)));
+        const LEADS = Math.round(SESSIONS * rndF(0.36, 0.44));
+        const AVG_TIME = rndF(2.8, 4.2);
+
+        // Generate orders
+        const orderList = [];
+        let revenue = 0;
+        for (let i = 0; i < ORDERS; i++) {
+          const ni = rnd(1, 3);
+          const items = [];
+          let price = 0,
+            cal = 0;
+          for (let j = 0; j < ni; j++) {
+            const p = pickW(PRODS);
+            const qty = rnd(1, 2);
+            items.push({
+              id: p.id,
+              name: p.name,
+              qty,
+              price: p.price,
+              cal: p.cal,
+              goal: p.goal,
+            });
+            price += p.price * qty;
+            cal += p.cal * qty;
+          }
+          revenue += price;
+          const ts = randTs(daysAgo(12), new Date());
+          orderList.push({
+            id: "o" + i,
+            order_number: "#EAT-" + (10000 + i * 47 + rnd(1, 9)),
+            items,
+            total_price: price,
+            total_cal: cal,
+            item_count: items.reduce((s, x) => s + x.qty, 0),
+            timestamp: ts,
+          });
+        }
+
+        // Generate leads — spike pattern after email send
+        const leadList = [];
+        for (let i = 0; i < LEADS; i++) {
+          const name = genName();
+          const dayBias = Math.random() < 0.62 ? rnd(0, 3) : rnd(4, 13);
+          const ts = randTs(
+            daysAgo(14 - dayBias),
+            daysAgo(Math.max(13 - dayBias, 0)),
+          );
+          leadList.push({
+            id: "l" + i,
+            name,
+            email: genEmail(name),
+            phone: rnd(0, 1) ? "09" + rnd(10000000, 99999999) : "",
+            goal: pickA(GOALS),
+            source: pickA(SOURCES),
+            timestamp: ts,
+          });
+        }
+        leadList.sort((a, b) => b.timestamp - a.timestamp);
+
+        // Generate events
+        const evList = [];
+        for (let i = 0; i < PV; i++) {
+          const db = Math.random() < 0.55 ? rnd(0, 3) : rnd(4, 13);
+          const ts = randTs(daysAgo(14 - db), daysAgo(Math.max(13 - db, 0)));
+          let r = Math.random();
+          let page = PAGES[PAGES.length - 1];
+          for (let j = 0; j < PAGES.length; j++) {
+            r -= PAGE_W[j];
+            if (r <= 0) {
+              page = PAGES[j];
+              break;
+            }
+          }
+          evList.push({ type: "page_view", page_name: page, timestamp: ts });
+        }
+        for (let i = 0; i < TDEE; i++) {
+          const goal = pickA(GOALS),
+            w = rnd(48, 85),
+            h = rnd(155, 182),
+            age = rnd(19, 26);
+          const bmr = Math.round(
+            10 * w + 6.25 * h - 5 * age + (rnd(0, 1) ? 5 : -161),
+          );
+          const acts = [1.2, 1.375, 1.55, 1.725];
+          const act = pickA(acts);
+          const tdee = Math.round(bmr * act);
+          evList.push({
+            type: "tdee_calc",
+            goal,
+            weight: w,
+            height: h,
+            age,
+            bmr,
+            tdee,
+            targetCal:
+              tdee + (goal === "cut" ? -500 : goal === "bulk" ? 300 : 0),
+            timestamp: randTs(daysAgo(13), new Date()),
+          });
+        }
+        for (let i = 0; i < PROD_VIEWS; i++) {
+          const p = pickW(PRODS);
+          evList.push({
+            type: "product_view",
+            product_name: p.name,
+            product_id: p.id,
+            goal: p.goal,
+            cal: p.cal,
+            timestamp: randTs(daysAgo(13), new Date()),
+          });
+        }
+        for (let i = 0; i < CART; i++) {
+          const p = pickW(PRODS);
+          evList.push({
+            type: "add_to_cart",
+            product_name: p.name,
+            product_id: p.id,
+            price: p.price,
+            timestamp: randTs(daysAgo(12), new Date()),
+          });
+        }
+        evList.sort((a, b) => b.timestamp - a.timestamp);
+
+        return {
+          SESSIONS,
+          PV,
+          TDEE,
+          PROD_VIEWS,
+          CART,
+          ORDERS,
+          LEADS,
+          AVG_TIME,
+          revenue,
+          leads: leadList,
+          events: evList,
+          orders: orderList,
+        };
+      }
+
+      function render(d) {
+        // destroy old charts
+        Object.values(charts).forEach((c) => {
+          try {
+            c.destroy();
+          } catch (e) {}
+        });
+        charts = {};
+
+        /* STAT CARDS */
+        document.getElementById("v-pv").textContent = d.PV;
+        document.getElementById("v-pvs").textContent =
+          "14 ngày · avg " + rndF(1.5, 3.0) + " page/session";
+        document.getElementById("v-sess").textContent = d.SESSIONS;
+        document.getElementById("v-sesss").textContent =
+          "~28 từ email + organic";
+        document.getElementById("v-time").textContent = d.AVG_TIME;
+        document.getElementById("v-tdee").textContent = d.TDEE;
+        document.getElementById("v-tdees").textContent =
+          Math.round((d.TDEE / d.SESSIONS) * 100) + "% sessions tính TDEE";
+        document.getElementById("v-pview").textContent = d.PROD_VIEWS;
+        document.getElementById("v-pviews").textContent =
+          Math.round((d.PROD_VIEWS / d.SESSIONS) * 100) + "% sessions xem SP";
+        const pgMap = {};
+        d.events
+          .filter((e) => e.type === "page_view")
+          .forEach((e) => {
+            pgMap[e.page_name] = (pgMap[e.page_name] || 0) + 1;
+          });
+        const topPg = Object.entries(pgMap).sort((a, b) => b[1] - a[1])[0] || [
+          "—",
+          0,
+        ];
+        document.getElementById("v-toppage").textContent = topPg[0].replace(
+          ".html",
+          "",
+        );
+        document.getElementById("v-toppages").textContent =
+          topPg[1] + " lượt xem";
+        document.getElementById("v-leads").textContent = d.LEADS;
+        document.getElementById("v-leadss").textContent =
+          Math.round((d.LEADS / d.SESSIONS) * 100) + "% sessions → lead";
+        document.getElementById("v-cart").textContent = d.CART;
+        document.getElementById("v-carts").textContent =
+          Math.round((d.CART / d.PROD_VIEWS) * 100) + "% view SP → giỏ";
+        document.getElementById("v-orders").textContent = d.ORDERS;
+        document.getElementById("v-orderss").textContent =
+          Math.round((d.ORDERS / d.CART) * 100) + "% giỏ hàng → đơn";
+        document.getElementById("v-rev").textContent = fmtK(d.revenue) + "đ";
+        document.getElementById("v-revs").textContent =
+          "TB " +
+          fmtK(Math.round(d.revenue / Math.max(d.ORDERS, 1))) +
+          "đ / đơn";
+
+        /* FUNNEL STEPS */
+        const FD = [
+          {
+            name: "📧 Email gửi",
+            val: STREAK.sent,
+            base: STREAK.sent,
+            color: "#185FA5",
+            desc: "Streak campaign 2/4",
+          },
+          {
+            name: "👁 Đã xem email",
+            val: STREAK.viewed,
+            base: STREAK.sent,
+            color: "#3B8BD4",
+            desc: "Open rate: 69%",
+          },
+          {
+            name: "🖱 Click vào web",
+            val: STREAK.clicked,
+            base: STREAK.sent,
+            color: "#3D5934",
+            desc: "CTR: 4.4%",
+          },
+          {
+            name: "⚡ Tính TDEE",
+            val: d.TDEE,
+            base: STREAK.sent,
+            color: "#6B8F5E",
+            desc: "Engagement: tính calo cá nhân",
+          },
+          {
+            name: "👁 Xem sản phẩm",
+            val: d.PROD_VIEWS,
+            base: STREAK.sent,
+            color: "#A8C49A",
+            desc: "Product interest",
+          },
+          {
+            name: "🛒 Thêm giỏ hàng",
+            val: d.CART,
+            base: STREAK.sent,
+            color: "#C87941",
+            desc: "Purchase intent",
+          },
+          {
+            name: "✅ Đặt hàng",
+            val: d.ORDERS,
+            base: STREAK.sent,
+            color: "#639922",
+            desc: "Final conversion",
+          },
+        ];
+        document.getElementById("funnelSteps").innerHTML = FD.map((f, i) => {
+          const barW = Math.max(Math.round((f.val / FD[0].val) * 100), 3);
+          const pct = ((f.val / FD[0].val) * 100).toFixed(1);
+          const drop =
+            i > 0 ? 100 - Math.round((f.val / FD[i - 1].val) * 100) : 0;
+          return `<div class="fstep" style="background:${f.color}15;width:${barW}%">
+      <div class="fstep-l"><div class="fstep-dot" style="background:${f.color}"></div>
+        <div><div class="fstep-name" style="color:${f.color}">${f.name}</div><div class="fstep-desc">${f.desc}</div></div>
+      </div>
+      <div class="fstep-r">
+        <div class="fstep-val" style="color:${f.color}">${f.val.toLocaleString()}</div>
+        <div class="fstep-pct" style="color:${f.color}">${pct}%</div>
+        ${i > 0 ? `<div class="fstep-drop">▼ -${drop}%</div>` : ""}
+      </div>
+    </div>`;
+        }).join("");
+
+        // Funnel chart
+        const ctxF = document.getElementById("cFunnel").getContext("2d");
+        charts.f = new Chart(ctxF, {
+          type: "bar",
+          data: {
+            labels: FD.map((f) => f.name.replace(/^[^\s]+\s/, "")),
+            datasets: [
+              {
+                data: FD.map((f) => f.val),
+                backgroundColor: FD.map((f) => f.color + "BB"),
+                borderRadius: 5,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: { font: { size: 10 } },
+                grid: { color: "#F0EBE3" },
+              },
+              y: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            },
+          },
+        });
+
+        // Conversion rates
+        document.getElementById("convRates").innerHTML = [
+          {
+            l: "Email Open Rate",
+            v: STREAK.viewed / STREAK.sent,
+            c: "#185FA5",
+          },
+          {
+            l: "CTR (click/view)",
+            v: STREAK.clicked / STREAK.viewed,
+            c: "#3D5934",
+          },
+          { l: "Click → Lead", v: d.LEADS / STREAK.clicked, c: "#6B8F5E" },
+          { l: "View SP → Giỏ hàng", v: d.CART / d.PROD_VIEWS, c: "#C87941" },
+          { l: "Giỏ hàng → Đơn", v: d.ORDERS / d.CART, c: "#639922" },
+          {
+            l: "Email → Order (overall)",
+            v: d.ORDERS / STREAK.sent,
+            c: "#3D5934",
+          },
+        ]
+          .map(
+            (r) =>
+              `<div style="display:flex;justify-content:space-between;font-size:12px;"><span style="color:var(--mut)">${r.l}</span><span style="font-family:var(--m);font-weight:500;color:${r.c}">${(r.v * 100).toFixed(1)}%</span></div>`,
+          )
+          .join("");
+
+        /* LEADS BY DAY */
+        const now = new Date();
+        const dLabels = [],
+          dData = [];
+        for (let i = 13; i >= 0; i--) {
+          const dt = new Date(now);
+          dt.setDate(dt.getDate() - i);
+          const ds = dt.toLocaleDateString("vi-VN", {
+            day: "2-digit",
+            month: "2-digit",
+          });
+          dLabels.push(ds);
+          dData.push(
+            d.leads.filter(
+              (l) =>
+                l.timestamp.toLocaleDateString("vi-VN", {
+                  day: "2-digit",
+                  month: "2-digit",
+                }) === ds,
+            ).length,
+          );
+        }
+        const ctxL = document.getElementById("cLeads").getContext("2d");
+        charts.l = new Chart(ctxL, {
+          type: "bar",
+          data: {
+            labels: dLabels,
+            datasets: [
+              {
+                label: "Leads",
+                data: dData,
+                backgroundColor: "#A8C49A",
+                borderRadius: 4,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+              y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, font: { size: 10 } },
+                grid: { color: "#F0EBE3" },
+              },
+            },
+          },
+        });
+
+        /* GOAL DONUT */
+        const gc = { bulk: 0, cut: 0, maintain: 0 };
+        d.leads.forEach((l) => {
+          const g = l.goal || "maintain";
+          if (gc[g] !== undefined) gc[g]++;
+          else gc.maintain++;
+        });
+        const gL = ["Tăng cơ", "Giảm mỡ", "Duy trì"],
+          gV = [gc.bulk, gc.cut, gc.maintain],
+          gC = ["#3D5934", "#C87941", "#3B8BD4"];
+        const ctxG = document.getElementById("cGoal").getContext("2d");
+        charts.g = new Chart(ctxG, {
+          type: "doughnut",
+          data: {
+            labels: gL,
+            datasets: [
+              { data: gV, backgroundColor: gC, borderWidth: 0, hoverOffset: 4 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            cutout: "68%",
+          },
+        });
+        const gt = gV.reduce((a, b) => a + b, 0) || 1;
+        document.getElementById("goalLegend").innerHTML = gL
+          .map(
+            (l, i) =>
+              `<div class="gli"><div class="gld" style="background:${gC[i]}"></div><span style="flex:1;color:var(--mut)">${l}</span><span style="font-family:var(--m);font-size:11px">${gV[i]} (${Math.round((gV[i] / gt) * 100)}%)</span></div>`,
+          )
+          .join("");
+
+        /* TOP PRODUCTS */
+        const pvMap = {};
+        d.events
+          .filter((e) => e.type === "product_view")
+          .forEach((e) => {
+            pvMap[e.product_name] = (pvMap[e.product_name] || 0) + 1;
+          });
+        const tProds = Object.entries(pvMap)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6);
+        const ctxP = document.getElementById("cProd").getContext("2d");
+        charts.p = new Chart(ctxP, {
+          type: "bar",
+          data: {
+            labels: tProds.map((p) =>
+              p[0].length > 14 ? p[0].slice(0, 14) + "…" : p[0],
+            ),
+            datasets: [
+              {
+                data: tProds.map((p) => p[1]),
+                backgroundColor: [
+                  "#3D5934",
+                  "#6B8F5E",
+                  "#A8C49A",
+                  "#C87941",
+                  "#E8A86A",
+                  "#B5D4F4",
+                ],
+                borderRadius: 4,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: {
+                beginAtZero: true,
+                ticks: { font: { size: 10 } },
+                grid: { color: "#F0EBE3" },
+              },
+              y: { grid: { display: false }, ticks: { font: { size: 10 } } },
+            },
+          },
+        });
+
+        /* SOURCE DONUT */
+        const sMap = {};
+        d.leads.forEach((l) => {
+          const s = l.source || "direct";
+          sMap[s] = (sMap[s] || 0) + 1;
+        });
+        const sE = Object.entries(sMap).sort((a, b) => b[1] - a[1]);
+        const sLbl = {
+          streak_email: "Streak Email",
+          organic_search: "Organic",
+          direct: "Direct",
+          index_newsletter: "Newsletter",
+          blog_newsletter: "Blog",
+          tdee_page: "TDEE Page",
+        };
+        const sC = [
+          "#3D5934",
+          "#6B8F5E",
+          "#C87941",
+          "#3B8BD4",
+          "#A32D2D",
+          "#A8C49A",
+        ];
+        const ctxS = document.getElementById("cSrc").getContext("2d");
+        charts.s = new Chart(ctxS, {
+          type: "doughnut",
+          data: {
+            labels: sE.map(([k]) => sLbl[k] || k),
+            datasets: [
+              {
+                data: sE.map(([, v]) => v),
+                backgroundColor: sC,
+                borderWidth: 0,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: true,
+                position: "bottom",
+                labels: { font: { size: 10 }, boxWidth: 10, padding: 7 },
+              },
+            },
+          },
+        });
+
+        /* PAGE VIEWS BAR */
+        const pMap = {};
+        d.events
+          .filter((e) => e.type === "page_view")
+          .forEach((e) => {
+            pMap[e.page_name] = (pMap[e.page_name] || 0) + 1;
+          });
+        const pE = Object.entries(pMap).sort((a, b) => b[1] - a[1]);
+        const ctxPg = document.getElementById("cPage").getContext("2d");
+        charts.pg = new Chart(ctxPg, {
+          type: "bar",
+          data: {
+            labels: pE.map(([k]) => k.replace(".html", "")),
+            datasets: [
+              {
+                data: pE.map(([, v]) => v),
+                backgroundColor: ["#3B8BD4", "#6B8F5E", "#C87941", "#A8C49A"],
+                borderRadius: 4,
+                borderSkipped: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+              y: {
+                beginAtZero: true,
+                ticks: { font: { size: 10 } },
+                grid: { color: "#F0EBE3" },
+              },
+            },
+          },
+        });
+
+        /* INSIGHTS */
+        const topGoal = gc.cut >= gc.bulk ? "giảm mỡ" : "tăng cơ";
+        const topGoalPct = Math.round(
+          (Math.max(gc.cut, gc.bulk) / Math.max(d.LEADS, 1)) * 100,
+        );
+        const topProd = tProds[0]?.[0] || "—";
+        const ctRate = Math.round((d.ORDERS / d.CART) * 100);
+        const tlRate = Math.round((d.LEADS / Math.max(d.TDEE, 1)) * 100);
+        const overallRate = ((d.ORDERS / STREAK.sent) * 100).toFixed(2);
+
+        document.getElementById("insGrid").innerHTML = `
+    <div class="ic">
+      <div class="ic-tag">📧 Email Funnel Gap</div>
+      <div class="ic-title">Open 69% tốt — CTR 4.4% cần cải thiện</div>
+      <div class="ic-desc">Open rate 69% cao hơn benchmark 21% (Mailchimp). Nhưng CTR 4.4% thấp — email body chưa đủ thuyết phục. Thêm ảnh sản phẩm + số calo cụ thể + CTA button màu nổi. 205 người chưa xem → re-send với subject khác.</div>
+      <div class="ic-act">→ A/B test email body: thêm ảnh + calo</div>
+    </div>
+    <div class="ic">
+      <div class="ic-tag">🎯 Segment Strategy (Req.3)</div>
+      <div class="ic-title">${topGoalPct}% leads quan tâm <em>${topGoal}</em></div>
+      <div class="ic-desc">Phân khúc dominant. Cần 3 Streak pipeline riêng biệt: Cut (email về thực đơn low-cal, fiber), Bulk (high-protein combo), Maintain (balanced meal plan). Mỗi pipeline có email sequence và sản phẩm gợi ý riêng.</div>
+      <div class="ic-act">→ Tạo 3 pipeline Streak: Cut / Bulk / Maintain</div>
+    </div>
+    <div class="ic">
+      <div class="ic-tag">🛒 Cart Abandonment</div>
+      <div class="ic-title">${d.CART} thêm giỏ → ${d.ORDERS} đặt (${ctRate}% CR)</div>
+      <div class="ic-desc">${100 - ctRate}% người thêm giỏ không đặt hàng. Thêm urgency: "Giao trong ngày nếu đặt trước 10h", social proof: "12 người đã đặt hôm nay". Gửi reminder email 1h sau cho người bỏ giỏ.</div>
+      <div class="ic-act">→ Thêm urgency + social proof vào checkout</div>
+    </div>
+    <div class="ic">
+      <div class="ic-tag">⚡ TDEE → Lead Gap</div>
+      <div class="ic-title">TDEE calc → Lead: chỉ ${tlRate}%</div>
+      <div class="ic-desc">${d.TDEE} người tính TDEE nhưng chỉ ${d.LEADS} đăng ký email. Trigger popup ngay sau khi hiện kết quả: "Nhận thực đơn 7 ngày phù hợp với ${d.TDEE > 0 ? "TDEE của bạn" : "mục tiêu của bạn"} — miễn phí". Giá trị cụ thể → tỷ lệ cao hơn.</div>
+      <div class="ic-act">→ Popup "nhận thực đơn" ngay sau TDEE result</div>
+    </div>
+    <div class="ic">
+      <div class="ic-tag">🔁 Re-activation (Req.3)</div>
+      <div class="ic-title">3 reply = hot leads · 205 chưa xem</div>
+      <div class="ic-desc">3 người reply email = highest intent → follow-up ngay trong 24h qua Streak. 18 hủy → loại khỏi list. 205 chưa mở → re-send lần 2 với subject khác (best time: Thứ 3-4, 8-9h sáng). Không gửi quá 2 lần/tuần.</div>
+      <div class="ic-act">→ Follow-up 3 reply · Re-send 205 chưa xem</div>
+    </div>
+    <div class="ic">
+      <div class="ic-tag">📊 E-com × Marketing (Req.4)</div>
+      <div class="ic-title">Overall email→order: ${overallRate}%</div>
+      <div class="ic-desc">Funnel: ${STREAK.sent}→${STREAK.clicked}→${d.LEADS}L→${d.CART}C→${d.ORDERS}O. "${topProd}" xem nhiều nhất → featured trong email tiếp theo. Doanh thu mô phỏng: ${fmtK(d.revenue)}đ từ ${d.ORDERS} đơn. SOSTAC: đạt Capture, cần tối ưu Conversion.</div>
+      <div class="ic-act">→ Feature "${topProd.slice(0, 20)}" trong email tới</div>
+    </div>
+  `;
+
+        /* TABLES */
+        const gn = { bulk: "Tăng cơ", cut: "Giảm mỡ", maintain: "Duy trì" };
+        const gc2 = { bulk: "gp-bulk", cut: "gp-cut", maintain: "gp-maintain" };
+        document.getElementById("lCnt").textContent = d.LEADS + " leads";
+        document.getElementById("leadsT").innerHTML =
+          `<table><thead><tr><th>Họ tên</th><th>Email</th><th>Mục tiêu</th><th>Nguồn</th><th>Ngày</th></tr></thead><tbody>${d.leads
+            .map((l) => {
+              const g = l.goal || "maintain";
+              return `<tr><td style="font-weight:500">${l.name}</td><td style="font-family:var(--m);font-size:11px;color:var(--mut)">${l.email.slice(0, 3) + "***@" + l.email.split("@")[1]}</td><td><span class="gp ${gc2[g] || "gp-maintain"}">${gn[g] || g}</span></td><td style="color:var(--mut);font-size:11px">${l.source}</td><td style="color:var(--mut);font-size:11px">${l.timestamp.toLocaleDateString("vi-VN")}</td></tr>`;
+            })
+            .join("")}</tbody></table>`;
+
+        document.getElementById("oCnt").textContent =
+          d.ORDERS + " đơn · " + fmtK(d.revenue) + "đ";
+        document.getElementById("ordersT").innerHTML = !d.orders.length
+          ? `<div style="text-align:center;padding:30px;color:var(--mut)">Chưa có đơn hàng</div>`
+          : `<table><thead><tr><th>Mã đơn</th><th>Sản phẩm</th><th>Calo</th><th>Giá trị</th><th>Ngày</th></tr></thead><tbody>${d.orders
+              .map((o) => {
+                return `<tr><td style="font-family:var(--m);font-size:11px;color:var(--sgl);font-weight:500">${o.order_number}</td><td style="font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.items.map((i) => i.name).join(", ")}</td><td style="font-family:var(--m);font-size:11px;color:var(--sgl)">${o.total_cal.toLocaleString()} kcal</td><td style="font-weight:500;color:#3D5934">${o.total_price.toLocaleString("vi-VN")}đ</td><td style="color:var(--mut);font-size:11px">${o.timestamp.toLocaleDateString("vi-VN")}</td></tr>`;
+              })
+              .join("")}</tbody></table>`;
+      }
+
+      function exportCSV() {
+        if (!D.leads || !D.leads.length) {
+          alert("Chưa có data");
+          return;
+        }
+        const rows = [
+          ["Họ tên", "Email", "Mục tiêu", "Nguồn", "Ngày"],
+          ...D.leads.map((l) => [
+            l.name,
+            l.email,
+            l.goal,
+            l.source,
+            l.timestamp.toLocaleDateString("vi-VN"),
+          ]),
+        ];
+        const csv = rows
+          .map((r) =>
+            r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(","),
+          )
+          .join("\n");
+        const a = document.createElement("a");
+        a.href = "data:text/csv;charset=utf-8,\ufeff" + encodeURIComponent(csv);
+        a.download =
+          "eatlytics-demo-" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.click();
+      }
+
+      function loadAll() {
+        document.getElementById("lastUp").textContent = "Đang tạo dữ liệu...";
+        D = generate();
+        render(D);
+        document.getElementById("lastUp").textContent =
+          `Demo — Streak: ${STREAK.sent} gửi · ${STREAK.clicked} click · Mô phỏng: ${D.SESSIONS} sessions · ${D.LEADS} leads · ${D.CART} giỏ hàng · ${D.ORDERS} đơn · ${fmtK(D.revenue)}đ · ${new Date().toLocaleTimeString("vi-VN")}`;
+      }
+
+      loadAll();
+    </script>
+  </body>
+</html>
